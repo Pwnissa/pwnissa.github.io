@@ -99,13 +99,17 @@ const faces = roster.slice(0, 6);
           lastCell = cell;
           const img = faces[cell];
 
-          await img.animate(
+          // Flip the photo out. The animation is cancelled once it has run,
+          // otherwise it would keep holding the photo invisible.
+          const flipOut = img.animate(
             [
               { transform: 'scaleX(1)', opacity: 1 },
               { transform: 'scaleX(0.1)', opacity: 0 },
             ],
             { duration: 220, easing: 'ease-in', fill: 'forwards' },
-          ).finished;
+          );
+          await flipOut.finished;
+          flipOut.cancel();
 
           img.src = photo;
           img.animate(

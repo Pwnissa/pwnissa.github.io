@@ -1,9 +1,9 @@
 /* src/styles/bento.css — layout of the homepage grid */
 
 /* Every row is filled at each breakpoint.
-   The story, writeups and training tiles are the main ones. Pwny sits beside
-   the writeups because its nearly square photo needs a tall tile; the team
-   mosaic tolerates the shorter tile beside the training tile. */
+   The story, writeups and training tiles are the main ones. Pwny is a wide
+   tile (text and photo side by side) above the training tile; the team
+   mosaic sits beside the writeups. */
 .bento-grid {
   --readme-inset: 68.22%;
   display: grid;
@@ -12,8 +12,8 @@
   grid-template-areas:
     "logo  logo  story"
     "logo  logo  story"
-    "blog  blog  pwny"
-    "train train team";
+    "team  blog  blog"
+    "pwny  pwny  train";
   gap: 28px;
 }
 
@@ -79,13 +79,13 @@
   .bento-grid {
     --readme-inset: 51.54%;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(2, minmax(250px, auto)) minmax(300px, auto) minmax(240px, auto) minmax(400px, auto);
+    grid-template-rows: repeat(2, minmax(250px, auto)) minmax(300px, auto) minmax(240px, auto) minmax(300px, auto);
     grid-template-areas:
       "logo  story"
       "logo  story"
       "blog  blog"
-      "train train"
-      "team  pwny";
+      "pwny  pwny"
+      "train team";
     gap: 24px;
   }
 }
@@ -94,7 +94,7 @@
 @media (max-width: 768px) {
   .bento-grid {
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(340px, auto) repeat(3, minmax(240px, auto)) minmax(380px, auto) minmax(400px, auto);
+    grid-template-rows: minmax(340px, auto) repeat(3, minmax(240px, auto)) minmax(300px, auto) minmax(240px, auto);
     grid-template-areas:
       "logo"
       "story"

@@ -1,25 +1,52 @@
 ---
 /**
- * PwnyTile — Photo tile featuring the Pwny mascot
- * with a hidden horserace easter egg (5 clicks to trigger).
+ * PwnyTile — Wide tile with the Pwny mascot: text on the left, photo on
+ * the right. The photo hides a horserace easter egg (5 clicks to trigger).
  */
 ---
 
 <div class="info-card tile-pwny accent-gold">
-  <div class="tile-photo">
-    <img src="/immagini_membri/pwny.jpg" alt="Pwny the mascot" class="pwny-img" id="pwny-easter-egg" width="853" height="862" loading="lazy" decoding="async" />
-  </div>
-  <div class="tile-caption">
+  <div class="card-content">
     <h2>Pwny</h2>
-    <div class="tile-caption-row">
-      <p>Best Mascot 2025</p>
-    </div>
+    <p>Our mascot and the most skilled hacker in the team. Pwny helped us win the <strong>Best Mascot Award</strong> at CyberChallenge.IT 2025!</p>
+  </div>
+  <div class="tile-photo pwny-photo">
+    <img src="/immagini_membri/pwny.jpg" alt="Pwny the mascot" class="pwny-img" id="pwny-easter-egg" width="853" height="862" loading="lazy" decoding="async" />
   </div>
 </div>
 
 <style>
+  .info-card.tile-pwny {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .info-card.tile-pwny .card-content {
+    flex: 1 1 auto;
+  }
+
+  /* The photo fills the right half of the tile, from edge to edge */
+  .info-card .pwny-photo {
+    flex: 0 0 38%;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
   .pwny-img {
     cursor: pointer;
+  }
+
+  /* Phones: the photo sits above the text */
+  @media (max-width: 768px) {
+    .info-card.tile-pwny {
+      flex-direction: column-reverse;
+    }
+
+    .info-card .pwny-photo {
+      flex: none;
+      aspect-ratio: 4 / 3;
+      border-left: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
   }
 </style>
 
