@@ -1,7 +1,8 @@
 ---
 /**
  * AboutTile — "README.md" tile with the team's story. Clicking it expands
- * the tile over the logo and reveals two more sections.
+ * the tile over the logo and reveals two more sections; clicking it again
+ * collapses it.
  *
  * On wide screens the tile slides open to the left, so the story text and the
  * University credit keep their position and the extra sections appear beside
@@ -53,9 +54,6 @@
   /* The tile covers the logo when expanded, so its background must be opaque */
   .tile-about {
     background: #101010;
-  }
-
-  .tile-about:not(.is-open) {
     cursor: pointer;
   }
 
@@ -285,15 +283,14 @@
       window.setTimeout(finish, DURATION + 200);
     }
 
+    // The tile toggles from anywhere, both when collapsed and when expanded.
+    // Links inside keep working as usual.
     tile.addEventListener('click', (event) => {
-      if (event.target.closest('#readme-toggle')) {
-        setOpen(!open);
-        return;
-      }
-      // Links inside the README work as usual
       if (event.target.closest('a')) return;
-      // The collapsed tile opens from anywhere; when open, only the control closes it
-      if (!open) setOpen(true);
+      // Selecting text (for example to copy the email) should not close the tile
+      const selection = window.getSelection();
+      if (selection && selection.toString().length > 0) return;
+      setOpen(!open);
     });
 
     document.addEventListener('keydown', (event) => {

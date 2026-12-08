@@ -1,246 +1,132 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import '../../styles/tiles.css';
+
+const formUrl = 'https://forms.gle/uCkKRjq3B861tLRx9';
+const external = { target: '_blank', rel: 'noopener noreferrer' };
 ---
 
-<Layout title="Pwnissa Academy - Training" description="Pwnissa Academy: From Zero to CTF. Learn about our cybersecurity curriculum.">
-  <main class="container">
-    <header class="page-header">
-      <h1 class="glitch" data-text="Pwnissa Academy">Pwnissa Academy</h1>
-      <p class="subtitle">From zero to CTF</p>
-    </header>
+<Layout title="Pwnissa Academy - Training" description="Pwnissa Academy: from zero to CTF. Our cybersecurity training program for students, with lectures in Italian and hands-on challenges.">
+  <link rel="preload" href="/fonts/G7_Cube_5.ttf" as="font" type="font/ttf" crossorigin slot="head" />
 
-    <div class="content">
-      <div class="hero-image">
-        <img src="/images/pwnissa_academy_2025.jpg" alt="Pwnissa Academy">
-      </div>
-      <section class="intro-section">
-        <div class="text-block">
-          <h2>Our Mission</h2>
-          <p>Pwnissa Academy introduces University of Genoa students to cybersecurity. We want to build a group of people who actually enjoy learning and hacking together. We mix standard lectures with hands-on labs, focusing on the practical skills needed for Capture The Flag (CTF) competitions.</p>
+  <div class="page-section">
+    <div class="container">
+      <header class="page-hero">
+        <div class="page-hero-text">
+          <h1 class="page-title">Pwnissa Academy</h1>
+          <p class="page-tagline">From zero to CTF</p>
+          <p>Pwnissa Academy introduces University of Genoa students to cybersecurity. We want to build a group of people who actually enjoy learning and hacking together.</p>
+          <div class="page-hero-links">
+            <a href={formUrl} {...external} class="tile-link">Join the next edition <span class="arrow" aria-hidden="true">↗</span></a>
+            <a href="https://challs.pwnissa.it/" {...external} class="tile-link">Access the CTF platform <span class="arrow" aria-hidden="true">↗</span></a>
+          </div>
         </div>
-      </section>
-
-      <section class="ctf-section">
-        <div class="text-block">
-          <h2>The Role of CTFs</h2>
-          <p>Capture The Flag competitions are a big deal in the cybersecurity world. Companies like Google, Meta, and Cloudflare use them to find and train new hires. When a university CTF team does well, it gets noticed internationally and attracts corporate partnerships. CTFs are fun, but they are also one of the best ways to go from a university classroom to a job in security.</p>
+        <div class="tile-photo page-hero-photo">
+          <img src="/images/pwnissa_academy_2025.webp" alt="Pwnissa Academy, 2025 edition" width="1280" height="721" fetchpriority="high" decoding="async" />
         </div>
-      </section>
+      </header>
 
-      <div class="editions-grid">
-        <section class="card edition-card">
-          <h3>Pwnissa Academy: 2025 Edition</h3>
-          <p>Our 2025 edition wrapped up in mid-December. We had a great turnout, averaging about 60 people per lecture, and over 70 students actively used our training platform. The group was a mix of bachelor's and master's students from Computer Science and Computer Engineering.</p>
+      <dl class="fact-strip">
+        <div class="fact">
+          <dt>Lessons, taught in Italian</dt>
+          <dd>11</dd>
+        </div>
+        <div class="fact">
+          <dt>Students signed up</dt>
+          <dd>60+</dd>
+        </div>
+        <div class="fact">
+          <dt>Challenges on our training platform</dt>
+          <dd>80+</dd>
+        </div>
+        <div class="fact">
+          <dt>Categories: web, crypto, reverse, network and pwn</dt>
+          <dd>5</dd>
+        </div>
+      </dl>
+
+      <div class="tile-grid tile-grid--2 tile-grid--prose">
+        <section class="info-card accent-teal">
+          <div class="card-content">
+            <h2>Who it's for</h2>
+            <p>If you study at UniGe, if you are a “Ligure” interested in cybersecurity, or just want to see what this is about, you're always welcome to join our next Academy session.</p>
+            <p>No background needed: just bring your curiosity and maybe a laptop, we'll handle the rest!</p>
+          </div>
         </section>
 
-        <section class="card edition-card accent">
-          <h3>Pwnissa Academy: 2026 Edition</h3>
-          <p>We are still figuring out the schedule for the 2026/2027 academic year.</p>
-          <p>If you want to join, you can let us know by filling out this <a href="https://forms.gle/uCkKRjq3B861tLRx9">Participation Form</a>.</p>
-          <ul class="styled-list">
-          </ul>
+        <section class="info-card accent-green">
+          <div class="card-content">
+            <h2>How it works</h2>
+            <p>We mix standard lectures with hands-on labs, focusing on the practical skills needed for Capture The Flag (CTF) competitions. Lectures are held in Italian.</p>
+            <p>You practice on our own training platform, with 80+ challenges cooked by our players.</p>
+          </div>
         </section>
-      </div>
 
-      <div class="cta-section">
-        <a href="https://challs.pwnissa.it/" class="cta-button" target="_blank">Access CTF Platform</a>
+        <section class="info-card accent-gold">
+          <div class="card-content">
+            <h2>What you will learn</h2>
+            <ul class="topic-list">
+              <li>
+                <span class="topic-name">Web</span>
+                <p>Find and exploit flaws in websites and web applications.</p>
+              </li>
+              <li>
+                <span class="topic-name">Crypto</span>
+                <p>Attack encryption and protocols, usually by exploiting the way they are used.</p>
+              </li>
+              <li>
+                <span class="topic-name">Reverse</span>
+                <p>Read programs without their source code to find out what they really do.</p>
+              </li>
+              <li>
+                <span class="topic-name">Network</span>
+                <p>Capture and analyse network traffic and protocols.</p>
+              </li>
+              <li>
+                <span class="topic-name">Pwn</span>
+                <p>Exploit memory errors in programs to make them run your own code.</p>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="info-card accent-teal">
+          <div class="card-content">
+            <h2>Why CTFs</h2>
+            <p>Capture The Flag competitions are a big deal in the cybersecurity world. Companies like Google, Meta, and Cloudflare use them to find and train new hires. When a university CTF team does well, it gets noticed internationally and attracts corporate partnerships.</p>
+            <p>CTFs are fun, but they are also one of the best ways to go from a university classroom to a job in security.</p>
+          </div>
+        </section>
+
+        <section class="info-card span-2 accent-green">
+          <div class="card-content">
+            <h2>Editions</h2>
+            <div class="edition-grid">
+              <div class="edition">
+                <h3>2025 · University of Genoa</h3>
+                <p>Our 2025 edition wrapped up in mid-December. We had a great turnout, averaging about 60 people per lecture, and over 70 students actively used our training platform. The group was a mix of bachelor's and master's students from Computer Science and Computer Engineering.</p>
+              </div>
+              <div class="edition">
+                <h3>University of Podgorica · Montenegro</h3>
+                <p>We taught a 3-day condensed version of our Academy at the University of Podgorica, in Montenegro.</p>
+              </div>
+              <div class="edition">
+                <h3>Next edition</h3>
+                <p>We are still figuring out the schedule for the 2026/2027 academic year. If you want to join, let us know by filling out the participation form.</p>
+                <a href={formUrl} {...external} class="tile-link">Participation form <span class="arrow" aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-card span-2 accent-teal">
+          <div class="card-content">
+            <h2>Beyond the lessons</h2>
+            <p>The group around Pwnissa grew out of the Academy: post-lesson drinks, pizza, and late-night walks through the narrow alleys of Genoa's center. We wanted a team where everyone feels useful and welcome, even if we are all still beginners. Passion matters much more than experience.</p>
+            <a href={formUrl} {...external} class="tile-link">Join the next Academy session <span class="arrow" aria-hidden="true">↗</span></a>
+          </div>
+        </section>
       </div>
     </div>
-  </main>
+  </div>
 </Layout>
-
-<style>
-  .container {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 120px 20px 60px;
-    font-family: 'Inter', sans-serif;
-  }
-
-  .page-header {
-    text-align: center;
-    margin-bottom: 40px;
-  }
-
-  .hero-image {
-    width: 100%;
-    height: 400px;
-    border-radius: 8px;
-    overflow: hidden;
-    border: 1px solid var(--card-border);
-  }
-
-  .hero-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: bottom;
-    display: block;
-  }
-
-  .glitch {
-    font-size: 3.5rem;
-    font-weight: 700;
-    margin-bottom: 10px;
-    color: var(--text-primary);
-    position: relative;
-    font-family: 'JetBrains Mono', monospace;
-  }
-
-  .subtitle {
-    font-size: 1.2rem;
-    color: var(--accent-teal);
-    font-weight: 500;
-  }
-
-  .content {
-    display: flex;
-    flex-direction: column;
-    gap: 40px;
-  }
-
-  .text-block h2 {
-    font-size: 2rem;
-    color: var(--text-primary);
-    margin-bottom: 20px;
-    font-family: 'JetBrains Mono', monospace;
-    position: relative;
-    display: inline-block;
-  }
-
-  .text-block h2::after {
-    content: '';
-    position: absolute;
-    bottom: -5px;
-    left: 0;
-    width: 50px;
-    height: 3px;
-    background: var(--accent-gold);
-  }
-
-  .text-block p {
-    color: var(--text-secondary);
-    line-height: 1.7;
-    margin-bottom: 15px;
-    font-size: 1.05rem;
-  }
-
-  .editions-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 30px;
-    margin-top: 20px;
-  }
-
-  .card {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 8px;
-    padding: 30px;
-    position: relative;
-  }
-
-  .edition-card h3 {
-    font-size: 1.4rem;
-    color: var(--text-primary);
-    margin-bottom: 20px;
-    font-family: 'JetBrains Mono', monospace;
-  }
-
-  .edition-card p {
-    color: var(--text-secondary);
-    line-height: 1.6;
-    margin-bottom: 15px;
-    font-size: 0.95rem;
-  }
-  
-  .styled-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .styled-list li {
-    color: var(--text-secondary);
-    line-height: 1.6;
-    margin-bottom: 15px;
-    font-size: 0.95rem;
-    position: relative;
-    padding-left: 20px;
-  }
-
-  .styled-list li::before {
-    content: '>';
-    color: var(--accent-gold);
-    position: absolute;
-    left: 0;
-    top: 0;
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: bold;
-  }
-
-  .styled-list strong {
-    color: var(--text-primary);
-    font-family: 'JetBrains Mono', monospace;
-  }
-
-  .edition-card.accent {
-    border-top: 3px solid var(--accent-green);
-  }
-
-  .edition-card:not(.accent) {
-    border-top: 3px solid var(--accent-teal);
-  }
-
-  .cta-section {
-    display: flex;
-    justify-content: center;
-    margin-top: 40px;
-    padding: 40px 0;
-    border-top: 1px solid var(--card-border);
-  }
-
-  .cta-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 14px 32px;
-    background: var(--bg-primary);
-    border: 1px solid var(--accent-gold);
-    border-radius: 4px;
-    color: var(--accent-gold);
-    text-decoration: none;
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: 500;
-    font-size: 1.1rem;
-    text-transform: uppercase;
-    transition: all 0.3s ease;
-    cursor: pointer;
-  }
-
-  .cta-button:hover {
-    background: var(--accent-gold);
-    color: var(--bg-primary);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(237, 192, 30, 0.2);
-  }
-
-  @media (max-width: 768px) {
-    .editions-grid {
-      grid-template-columns: 1fr;
-    }
-    
-    .hero-image {
-      height: 250px;
-    }
-
-    .glitch {
-      font-size: clamp(1.8rem, 8vw, 2.5rem);
-      word-break: break-word;
-    }
-    
-    .text-block h2 {
-      font-size: 1.6rem;
-    }
-  }
-</style>

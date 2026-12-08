@@ -57,6 +57,157 @@
 .tile-grid--2 { grid-template-columns: repeat(2, 1fr); }
 .tile-grid--4 { grid-template-columns: repeat(4, 1fr); gap: 24px; }
 
+/* A tile that spans the whole row */
+.info-card.span-2 {
+  grid-column: 1 / -1;
+}
+
+/* Keep body text in wide tiles at a comfortable line length */
+.info-card .card-content > p {
+  max-width: 65ch;
+}
+
+/* Hero of an inner page: text on the left, a photo on the right */
+.page-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.page-hero .page-title {
+  margin-bottom: 12px;
+}
+
+.page-tagline {
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: var(--accent-teal);
+  margin: 0 0 20px;
+}
+
+.page-hero-text p {
+  font-size: 1.1rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  margin: 0 0 24px;
+  max-width: 56ch;
+}
+
+.page-hero-photo {
+  aspect-ratio: 16 / 9;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+.page-hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+}
+
+/* Row of quick facts */
+.fact-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 28px;
+  padding: 28px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.fact-strip--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fact {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 0 28px;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fact:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.fact dd {
+  font-family: 'PwnissaLogoFont', monospace;
+  font-size: 1.75rem;
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 1.2;
+  color: var(--accent-gold);
+  margin: 0 0 8px;
+  white-space: nowrap;
+}
+
+.fact dt {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* List of topics inside a tile: name on the left, description on the right */
+.topic-list {
+  list-style: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.topic-list li {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.topic-list li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.topic-name {
+  font-family: 'PwnissaLogoFont', monospace;
+  font-size: 1.25rem;
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 1.2;
+  color: var(--tile-accent);
+}
+
+.info-card .topic-list p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+/* Columns inside a wide tile */
+.edition-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  width: 100%;
+}
+
+.edition h3 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 0 0 12px;
+}
+
+.edition .tile-link {
+  margin-top: 12px;
+}
+
 /* Shared Card Styles */
 .info-card {
   --tile-accent: var(--accent-teal);
@@ -113,13 +264,12 @@
 }
 
 /* Links */
-.info-card .tile-link {
+.tile-link {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin-top: auto;
   padding: 4px 0;
-  color: var(--tile-accent);
+  color: var(--tile-accent, var(--accent-teal));
   font-family: inherit;
   font-size: 0.95rem;
   font-weight: 500;
@@ -127,24 +277,29 @@
   transition: color 0.2s ease;
 }
 
-.info-card .tile-link:hover {
+/* Inside a tile, a link sits at the bottom */
+.info-card .tile-link {
+  margin-top: auto;
+}
+
+.tile-link:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-.info-card .tile-link:focus-visible,
+.tile-link:focus-visible,
 .info-card .post-title-link:focus-visible {
-  outline: 2px solid var(--tile-accent);
+  outline: 2px solid var(--tile-accent, var(--accent-teal));
   outline-offset: 4px;
   border-radius: 2px;
 }
 
-.info-card .tile-link .arrow {
+.tile-link .arrow {
   display: inline-block;
   transition: transform 0.2s ease;
 }
 
-.info-card .tile-link:hover .arrow {
+.tile-link:hover .arrow {
   transform: translateX(4px);
 }
 
@@ -191,8 +346,7 @@
   color: var(--text-secondary);
 }
 
-/* Cover band: the cover fills the band and is cropped to fit. It is anchored
-   slightly above the centre, where most covers keep their subject. */
+/* Cover band: the cover fills the band and is cropped to fit, centred. */
 .tile-cover {
   height: 200px;
   flex-shrink: 0;
@@ -205,7 +359,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 35%;
+  object-position: center;
   display: block;
 }
 
@@ -290,6 +444,32 @@
   .tile-grid--4 {
     grid-template-columns: repeat(3, 1fr);
   }
+
+  /* Long-form pages read better in a single column at this width */
+  .tile-grid--prose {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The pixel font is wide, so titles shrink earlier than other text */
+  .page-title {
+    font-size: 1.5rem;
+  }
+
+  .fact-strip,
+  .fact-strip--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 24px;
+  }
+
+  .fact:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .edition-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
 }
 
 @media (max-width: 768px) {
@@ -303,6 +483,31 @@
 
   .page-title {
     font-size: 1.5rem;
+  }
+
+  .page-hero {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  /* Long values such as "2022–2026" need the full width */
+  .fact-strip--3 {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 20px;
+  }
+
+  .fact-strip--3 .fact {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .topic-list li {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .topic-name {
+    font-size: 1rem;
   }
 
   /* Cards with a cover need the full width; photo cards work side by side */
