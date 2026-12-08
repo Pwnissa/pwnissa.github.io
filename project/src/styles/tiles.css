@@ -22,7 +22,6 @@
 .page-section {
   padding: 140px 0 96px;
   background: var(--bg-primary);
-  min-height: 100vh;
 }
 
 .page-header {
@@ -346,9 +345,14 @@
   color: var(--text-secondary);
 }
 
-/* Cover band: the cover fills the band and is cropped to fit, centred. */
+/* Cover band: the cover always fills the band. The band takes the height of
+   the cover (up to a limit), so a wide banner is shown in full instead of
+   being cut at the top and bottom. Taller covers are cropped at the sides. */
 .tile-cover {
-  height: 200px;
+  width: 100%;
+  aspect-ratio: var(--cover-ratio, 4 / 1);
+  min-height: 120px;
+  max-height: 280px;
   flex-shrink: 0;
   overflow: hidden;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -490,7 +494,7 @@
     gap: 24px;
   }
 
-  /* Long values such as "2022–2026" need the full width */
+  /* Long values such as "2022-2026" need the full width */
   .fact-strip--3 {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 20px;
@@ -525,10 +529,6 @@
 
   .card-content {
     padding: 24px;
-  }
-
-  .tile-cover {
-    height: 180px;
   }
 
   .tile-caption {

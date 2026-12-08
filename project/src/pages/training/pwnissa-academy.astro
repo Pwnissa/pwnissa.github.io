@@ -6,7 +6,7 @@ const formUrl = 'https://forms.gle/uCkKRjq3B861tLRx9';
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 ---
 
-<Layout title="Pwnissa Academy - Training" description="Pwnissa Academy: from zero to CTF. Our cybersecurity training program for students, with lectures in Italian and hands-on challenges.">
+<Layout title="Pwnissa Academy - Training" description="Pwnissa Academy: from zero to CTF. Our cybersecurity training program for students, designed and taught by the Pwnissa team.">
   <link rel="preload" href="/fonts/G7_Cube_5.ttf" as="font" type="font/ttf" crossorigin slot="head" />
 
   <div class="page-section">
@@ -15,9 +15,9 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
         <div class="page-hero-text">
           <h1 class="page-title">Pwnissa Academy</h1>
           <p class="page-tagline">From zero to CTF</p>
-          <p>Pwnissa Academy introduces University of Genoa students to cybersecurity. We want to build a group of people who actually enjoy learning and hacking together.</p>
+          <p>Pwnissa Academy, also known as “Ethical hacking con Pwnissa”, introduces University of Genoa students to cybersecurity. It is designed and run by the students of the Pwnissa team, because we want to build a group of people who actually enjoy learning and hacking together.</p>
           <div class="page-hero-links">
-            <a href={formUrl} {...external} class="tile-link">Join the next edition <span class="arrow" aria-hidden="true">↗</span></a>
+            <a href={formUrl} {...external} class="tile-link">Sign up for the Academy <span class="arrow" aria-hidden="true">↗</span></a>
             <a href="https://challs.pwnissa.it/" {...external} class="tile-link">Access the CTF platform <span class="arrow" aria-hidden="true">↗</span></a>
           </div>
         </div>
@@ -32,8 +32,8 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
           <dd>11</dd>
         </div>
         <div class="fact">
-          <dt>Students signed up</dt>
-          <dd>60+</dd>
+          <dt>Students per lecture, on average</dt>
+          <dd>60</dd>
         </div>
         <div class="fact">
           <dt>Challenges on our training platform</dt>
@@ -51,6 +51,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
             <h2>Who it's for</h2>
             <p>If you study at UniGe, if you are a “Ligure” interested in cybersecurity, or just want to see what this is about, you're always welcome to join our next Academy session.</p>
             <p>No background needed: just bring your curiosity and maybe a laptop, we'll handle the rest!</p>
+            <p>The course is followed by students of the Bachelor's degrees in Computer Science and Computer Engineering, up to the Master's degrees in Computer Science and Computer Engineering.</p>
           </div>
         </section>
 
@@ -58,7 +59,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
           <div class="card-content">
             <h2>How it works</h2>
             <p>We mix standard lectures with hands-on labs, focusing on the practical skills needed for Capture The Flag (CTF) competitions. Lectures are held in Italian.</p>
-            <p>You practice on our own training platform, with 80+ challenges cooked by our players.</p>
+            <p>Every theory session comes with practical challenges of increasing difficulty, based on real vulnerabilities and built by the team's members. You practice on our own training platform, with 80+ challenges cooked by our players.</p>
           </div>
         </section>
 
@@ -103,17 +104,18 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
             <h2>Editions</h2>
             <div class="edition-grid">
               <div class="edition">
-                <h3>2025 · University of Genoa</h3>
-                <p>Our 2025 edition wrapped up in mid-December. We had a great turnout, averaging about 60 people per lecture, and over 70 students actively used our training platform. The group was a mix of bachelor's and master's students from Computer Science and Computer Engineering.</p>
+                <h3>2025/2026 · University of Genoa</h3>
+                <p>The first edition wrapped up in mid-December. We had a great turnout, averaging about 60 people per lecture, and over 70 students actively used our training platform. The group was a mix of bachelor's and master's students from Computer Science and Computer Engineering.</p>
               </div>
               <div class="edition">
-                <h3>University of Podgorica · Montenegro</h3>
-                <p>We taught a 3-day condensed version of our Academy at the University of Podgorica, in Montenegro.</p>
-              </div>
-              <div class="edition">
-                <h3>Next edition</h3>
-                <p>We are still figuring out the schedule for the 2026/2027 academic year. If you want to join, let us know by filling out the participation form.</p>
+                <h3>2026/2027 · In progress</h3>
+                <p>The second edition of the course is in progress.</p>
+                <p>If you want to join, let us know by filling out the participation form.</p>
                 <a href={formUrl} {...external} class="tile-link">Participation form <span class="arrow" aria-hidden="true">↗</span></a>
+              </div>
+              <div class="edition">
+                <h3>University of Montenegro · Podgorica</h3>
+                <p>Through the European Ulysseus project, we brought a condensed version of the Academy to the University of Montenegro, in Podgorica.</p>
               </div>
             </div>
           </div>
@@ -123,7 +125,8 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
           <div class="card-content">
             <h2>Beyond the lessons</h2>
             <p>The group around Pwnissa grew out of the Academy: post-lesson drinks, pizza, and late-night walks through the narrow alleys of Genoa's center. We wanted a team where everyone feels useful and welcome, even if we are all still beginners. Passion matters much more than experience.</p>
-            <a href={formUrl} {...external} class="tile-link">Join the next Academy session <span class="arrow" aria-hidden="true">↗</span></a>
+            <p>Outside the university, we regularly take part as speakers in the conferences and workshops of the Google Developer Group of Genoa.</p>
+            <a href={formUrl} {...external} class="tile-link">Sign up for the Academy <span class="arrow" aria-hidden="true">↗</span></a>
           </div>
         </section>
       </div>

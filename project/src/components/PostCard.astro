@@ -26,7 +26,7 @@ const linkAttributes = post.isLocal
 
 <article class:list={['info-card', 'post-card', post.isLocal ? 'accent-green' : 'accent-teal']}>
   {cover && (
-    <div class="tile-cover" aria-hidden="true">
+    <div class="tile-cover" style={`--cover-ratio: ${cover.width} / ${cover.height};`} aria-hidden="true">
       <Image src={cover} width={1200} alt="" loading="lazy" decoding="async" />
     </div>
   )}

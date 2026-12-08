@@ -28,16 +28,34 @@
   box-sizing: border-box;
 }
 
-html, body {
+html {
   height: 100%;
+}
+
+html, body {
   font-family: 'Inter', sans-serif;
   background: var(--bg-primary);
   color: var(--text-primary);
   line-height: 1.6;
 }
 
+/* The page is a column: the content, then the footer. The content grows to
+   fill the screen, so on short pages the footer sits at the bottom without
+   making the page taller than the screen. */
 body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   overflow-x: hidden;
+}
+
+body > :not(nav):not(footer) {
+  flex: 1 0 auto;
+}
+
+body > footer {
+  flex-shrink: 0;
 }
 
 a {
