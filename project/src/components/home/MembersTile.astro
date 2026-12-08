@@ -1,47 +1,77 @@
 ---
 /**
- * MembersTile — Bento grid tile showing the active player count
+ * MembersTile — Bento grid tile showing a mosaic of member photos
  * with a link to the members page.
  */
+import { members } from '../../config';
+
 export interface Props {
   memberCount: number;
 }
 
 const { memberCount } = Astro.props;
+
+// Faces shown in the mosaic: the first members whose photo is hosted on the site.
+const faces = members.filter(member => member.photo.startsWith('/immagini_membri/')).slice(0, 6);
 ---
 
 <div class="info-card tile-members accent-teal">
-  <div class="card-content centered-content">
-    <h3>The Team</h3>
-    <div class="stat-num">{memberCount}</div>
-    <div class="stat-label">Active Players</div>
-    <a href="/members" class="cta-button">See the roster</a>
+  <div class="faces" aria-hidden="true">
+    {faces.map(member => (
+      <img src={member.photo} alt="" loading="lazy" decoding="async" />
+    ))}
+  </div>
+  <div class="team-caption">
+    <h2>The team</h2>
+    <div class="team-row">
+      <p><strong>{memberCount}</strong> players</p>
+      <a href="/members" class="tile-link">Meet the roster <span class="arrow">→</span></a>
+    </div>
   </div>
 </div>
 
 <style>
-  .tile-members {
-    grid-column: span 1;
-    grid-row: span 1;
+  .faces {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 3px;
+    overflow: hidden;
   }
 
-  .stat-num {
-    font-size: 3rem;
-    font-weight: 700;
-    color: var(--accent-teal);
-    line-height: 1;
-    font-family: 'JetBrains Mono', monospace;
-    margin-top: auto;
-    margin-bottom: 5px;
-    padding-top: 15px;
+  .faces img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
 
-  .stat-label {
-    color: var(--text-secondary);
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: auto;
-    padding-bottom: 25px;
+  .team-caption {
+    padding: 18px 24px 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--bg-primary);
+  }
+
+  .tile-members .team-caption h2 {
+    margin-bottom: 8px;
+  }
+
+  .team-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+
+  .tile-members .team-row p {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .tile-members .team-row .tile-link {
+    margin-top: 0;
   }
 </style>

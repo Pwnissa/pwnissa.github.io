@@ -9,15 +9,15 @@ import AboutTile from "../components/home/AboutTile.astro";
 import MembersTile from "../components/home/MembersTile.astro";
 import BlogTile from "../components/home/BlogTile.astro";
 import TrainingTile from "../components/home/TrainingTile.astro";
-import SupportedByTile from "../components/home/SupportedByTile.astro";
 import PwnyTile from "../components/home/PwnyTile.astro";
 
 const sortedPosts = await getSortedPosts();
-const latestPosts = sortedPosts.slice(0, 2);
+const latestPosts = sortedPosts.slice(0, 3);
 ---
 
 <Layout title="Pwnissa | CTF Team">
   <link rel="preload" href="/logo-glitch.webp" as="image" type="image/webp" slot="head" />
+  <link rel="preload" href="/fonts/G7_Cube_5.ttf" as="font" type="font/ttf" crossorigin slot="head" />
 
   <div class="main-content-section">
     <main class="container">
@@ -28,10 +28,7 @@ const latestPosts = sortedPosts.slice(0, 2);
         <BlogTile posts={latestPosts} />
         <PwnyTile />
         <TrainingTile />
-        <SupportedByTile />
       </div>
     </main>
   </div>
 </Layout>
-
-

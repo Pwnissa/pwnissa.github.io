@@ -1,21 +1,42 @@
 ---
 /**
- * AboutTile — Bento grid tile with the team description.
+ * AboutTile — Bento grid tile with the team description
+ * and the University of Genoa credit.
  */
 ---
 
 <div class="info-card tile-about accent-teal">
   <div class="card-content">
-    <h3>About Us</h3>
+    <h2>About</h2>
     <p>We are the <strong>official Capture the Flag hacking team</strong> of the <strong>University of Genoa</strong>. Composed of Bachelor's, Master's, and Doctoral students united by a passion for cybersecurity, we actively improve our skills in national and international competitions.</p>
 
     <p>Our name comes from <strong>pwn</strong> + <strong>panissa</strong>, a traditional Ligurian street food made from fried chickpeas.</p>
+
+    <div class="supported">
+      <img src="/UniGe_white.png" alt="DIBRIS UniGe Logo" width="480" height="122" loading="lazy" />
+      <p>Supported by the University of Genoa</p>
+    </div>
   </div>
 </div>
 
 <style>
-  .tile-about {
-    grid-column: span 1;
-    grid-row: span 2;
+  .tile-about .supported {
+    margin-top: auto;
+    width: 100%;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .tile-about .supported img {
+    display: block;
+    width: 200px;
+    max-width: 100%;
+    height: auto;
+    margin-bottom: 10px;
+  }
+
+  .tile-about .supported p {
+    margin: 0;
+    font-size: 0.85rem;
   }
 </style>

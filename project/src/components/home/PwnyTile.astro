@@ -6,48 +6,43 @@
 ---
 
 <div class="info-card tile-pwny accent-gold">
-  <div class="card-content pwny-content">
-    <h3>Meet Pwny 🐴</h3>
+  <div class="card-content">
+    <h2>Pwny</h2>
     <p>Our mascot and the most skilled hacker in the team. Pwny helped us win the <strong>Best Mascot Award</strong> at CyberChallenge.IT 2025!</p>
-    <a href="/our-pets" class="cta-button">See all our pets</a>
+    <a href="/our-pets" class="tile-link">Meet our pets <span class="arrow">→</span></a>
   </div>
   <div class="pwny-image-wrapper">
-    <img src="/immagini_membri/pwny.jpg" alt="Pwny the mascot" class="pwny-img" id="pwny-easter-egg" />
+    <img src="/immagini_membri/pwny.jpg" alt="Pwny the mascot" class="pwny-img" id="pwny-easter-egg" width="853" height="862" loading="lazy" decoding="async" />
   </div>
 </div>
 
 <style>
   .info-card.tile-pwny {
-    grid-column: span 2;
-    grid-row: span 1;
     flex-direction: row;
     align-items: stretch;
   }
 
+  .info-card.tile-pwny .card-content {
+    flex: 1 1 auto;
+  }
+
   .pwny-image-wrapper {
-    flex: 1;
-    max-width: 35%;
+    flex: 0 0 38%;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 28px 32px 28px 0;
+    min-width: 0;
   }
 
   .pwny-img {
+    display: block;
     max-width: 100%;
-    max-height: 200px;
+    max-height: 240px;
+    width: auto;
+    height: auto;
     object-fit: contain;
     cursor: pointer;
-    transition: transform 0.1s ease;
-  }
-
-  @keyframes vibrate {
-    0% { transform: translate(0); }
-    20% { transform: translate(-2px, 2px); }
-    40% { transform: translate(-2px, -2px); }
-    60% { transform: translate(2px, 2px); }
-    80% { transform: translate(2px, -2px); }
-    100% { transform: translate(0); }
   }
 
   @keyframes gallop {
@@ -61,19 +56,18 @@
     animation: gallop 0.3s infinite ease-in-out;
   }
 
-  .vibrating {
-    animation: vibrate 0.1s linear;
-  }
-
-  @media (max-width: 992px) {
+  @media (max-width: 768px) {
     .info-card.tile-pwny {
       flex-direction: column-reverse;
     }
 
     .pwny-image-wrapper {
-      max-width: 100%;
-      height: auto;
-      padding: 30px 20px 0px 20px;
+      flex: none;
+      padding: 24px 24px 0;
+    }
+
+    .pwny-img {
+      max-height: 220px;
     }
   }
 </style>

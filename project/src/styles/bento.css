@@ -3,134 +3,198 @@
   display: none !important;
 }
 
+/* Visually hidden, still announced by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .main-content-section {
-  padding: 100px 0 20px;
+  padding: 140px 0 96px;
   background: var(--bg-primary);
   min-height: 100vh;
 }
 
-/* Bento Box Grid */
+/* Bento Box Grid: every row is filled at each breakpoint */
 .bento-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  grid-auto-rows: minmax(240px, auto);
-  gap: 20px;
+  grid-template-rows: repeat(4, minmax(300px, auto));
+  grid-template-areas:
+    "logo  logo  about"
+    "logo  logo  about"
+    "team  blog  blog"
+    "pwny  pwny  train";
+  gap: 28px;
 }
+
+.bento-grid .tile-logo { grid-area: logo; }
+.bento-grid .tile-about { grid-area: about; }
+.bento-grid .tile-members { grid-area: team; }
+.bento-grid .tile-blog { grid-area: blog; }
+.bento-grid .tile-pwny { grid-area: pwny; }
+.bento-grid .tile-training { grid-area: train; }
 
 /* Shared Card Styles */
 .info-card {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
+  --tile-accent: var(--accent-teal);
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 4px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   position: relative;
-  border-top: 3px solid var(--accent-teal);
+  min-width: 0;
+  transition: border-color 0.2s ease;
+}
+
+.info-card.accent-teal { --tile-accent: var(--accent-teal); }
+.info-card.accent-green { --tile-accent: var(--accent-green); }
+.info-card.accent-gold { --tile-accent: var(--accent-gold); }
+
+.info-card:hover,
+.info-card:focus-within {
+  border-color: color-mix(in srgb, var(--tile-accent) 45%, rgba(255, 255, 255, 0.1));
 }
 
 .card-content {
-  padding: 30px;
+  padding: 36px;
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   align-items: flex-start;
+  min-width: 0;
 }
 
-.centered-content {
-  align-items: center;
-  text-align: center;
-}
-
-.info-card h3 {
-  font-size: 1.6rem;
-  color: var(--text-primary);
-  margin-bottom: 15px;
+/* Tile labels use the brand's pixel font */
+.info-card h2 {
+  font-family: 'PwnissaLogoFont', monospace;
+  font-size: 1.25rem;
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 1.2;
+  color: var(--tile-accent);
+  margin: 0 0 16px;
 }
 
 .info-card p {
   color: var(--text-secondary);
-  line-height: 1.5;
-  margin-bottom: 20px;
+  line-height: 1.65;
+  margin: 0 0 16px;
   font-size: 1rem;
 }
 
-/* Buttons & Links */
-.info-card .cta-button {
-  display: flex;
-  width: 100%;
-  box-sizing: border-box;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 16px;
-  background: var(--bg-primary);
-  border: 1px solid var(--card-border);
-  border-radius: 4px;
+.info-card strong {
   color: var(--text-primary);
-  text-decoration: none;
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 500;
-  font-size: 0.9rem;
-  text-transform: uppercase;
-  transition: all 0.2s ease;
+}
+
+/* Links */
+.info-card .tile-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin-top: auto;
-  outline: none;
-  box-shadow: none;
+  padding: 4px 0;
+  color: var(--tile-accent);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s ease;
 }
 
-.info-card .cta-button:hover {
-  border-color: var(--text-secondary);
-  box-shadow: none;
-  transform: none;
+.info-card .tile-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-/* Accent Colors */
-.accent-teal { border-top-color: var(--accent-teal); }
-.accent-teal .cta-button:hover { border-color: var(--accent-teal); color: var(--accent-teal); }
-.accent-teal .stat-num { color: var(--accent-teal); }
+.info-card .tile-link:focus-visible,
+.info-card .post-title-link:focus-visible {
+  outline: 2px solid var(--tile-accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
 
-.accent-green { border-top-color: var(--accent-green); }
-.accent-green .cta-button:hover { border-color: var(--accent-green); color: var(--accent-green); }
+.info-card .tile-link .arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
 
-.accent-gold { border-top-color: var(--accent-gold); }
-.accent-gold .cta-button:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+.info-card .tile-link:hover .arrow {
+  transform: translateX(4px);
+}
 
-/* Mobile Responsiveness */
+/* Click feedback shared by the logo and Pwny easter eggs */
+@keyframes vibrate {
+  0% { transform: translate(0); }
+  20% { transform: translate(-2px, 2px); }
+  40% { transform: translate(-2px, -2px); }
+  60% { transform: translate(2px, 2px); }
+  80% { transform: translate(2px, -2px); }
+  100% { transform: translate(0); }
+}
+
+.vibrating {
+  animation: vibrate 0.1s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vibrating {
+    animation: none;
+  }
+
+  .info-card .tile-link .arrow {
+    transition: none;
+  }
+}
+
+/* Tablet */
 @media (max-width: 992px) {
   .bento-grid {
     grid-template-columns: 1fr 1fr;
-    grid-auto-rows: minmax(200px, auto);
-    grid-auto-flow: dense;
+    grid-template-rows: repeat(2, minmax(280px, auto)) repeat(3, minmax(260px, auto));
+    grid-template-areas:
+      "logo  about"
+      "logo  about"
+      "blog  blog"
+      "team  train"
+      "pwny  pwny";
+    gap: 24px;
   }
 
-  .bento-grid .tile-logo,
-  .bento-grid .tile-blog,
-  .bento-grid .tile-about,
-  .bento-grid .tile-pwny {
-    grid-column: span 2 !important;
-  }
-
-  .bento-grid .tile-members,
-  .bento-grid .tile-training,
-  .bento-grid .tile-supported {
-    grid-column: span 1 !important;
+  .card-content {
+    padding: 28px;
   }
 }
 
+/* Mobile */
 @media (max-width: 768px) {
-  .bento-grid {
-    grid-template-columns: 1fr;
+  .main-content-section {
+    padding: 120px 0 64px;
   }
 
-  .bento-grid .tile-logo,
-  .bento-grid .tile-blog,
-  .bento-grid .tile-about,
-  .bento-grid .tile-members,
-  .bento-grid .tile-pwny,
-  .bento-grid .tile-supported,
-  .bento-grid .tile-training {
-    grid-column: span 1 !important;
-    grid-row: auto !important;
+  .bento-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(340px, auto) repeat(5, minmax(240px, auto));
+    grid-template-areas:
+      "logo"
+      "about"
+      "team"
+      "blog"
+      "pwny"
+      "train";
+    gap: 20px;
+  }
+
+  .card-content {
+    padding: 24px;
   }
 }

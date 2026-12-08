@@ -4,34 +4,26 @@
  */
 ---
 <div class="info-card tile-training accent-green">
-  <div class="card-content centered-content">
-    <h3>Training Platform</h3>
-    <div class="stat-num" style="font-size: 2.5rem;">70+</div>
-    <div class="stat-label">Challengs cooked by our players for Pwnissa Academy, our CTF training program hosted at UniGe.</div>
-    <a href="https://challs.pwnissa.it" target="_blank" class="cta-button">Play now</a>
+  <div class="card-content">
+    <h2>Training</h2>
+    <p class="stat-num">70+</p>
+    <p class="stat-text">Challenges cooked by our players for Pwnissa Academy, our CTF training program hosted at UniGe.</p>
+    <a href="https://challs.pwnissa.it" target="_blank" rel="noopener noreferrer" class="tile-link">Play on challs.pwnissa.it <span class="arrow">→</span></a>
   </div>
 </div>
 
 <style>
-  .tile-training {
-    grid-column: span 1;
+  .tile-training .stat-num {
+    font-family: 'PwnissaLogoFont', monospace;
+    font-size: 3rem;
+    font-weight: 400;
+    font-synthesis: none;
+    line-height: 1;
+    color: var(--tile-accent);
+    margin: 0 0 16px;
   }
-  .centered-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    height: 100%;
-    gap: 15px;
-  }
-  .stat-num {
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: bold;
-    color: var(--accent-gold);
-  }
-  .stat-label {
-    font-size: 0.9rem;
-    color: var(--text-secondary);
+
+  .tile-training .stat-text {
+    font-size: 0.95rem;
   }
 </style>

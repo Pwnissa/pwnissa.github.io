@@ -1,11 +1,12 @@
 ---
 /**
- * LogoTile — Bento grid tile displaying the glitch logo
- * with a hidden panissa recipe easter egg (5 clicks to reveal).
+ * LogoTile — Open bento cell with the glitch logo
+ * and a hidden panissa recipe easter egg (5 clicks to reveal).
  */
 ---
 
-<div class="info-card tile-logo accent-gold">
+<div class="tile-logo" id="logo-tile">
+  <h1 class="sr-only">Pwnissa, the Capture the Flag team of the University of Genoa</h1>
   <div class="logo-wrapper" id="logo-wrapper">
     <img
       src="/logo-glitch.webp"
@@ -15,13 +16,12 @@
       width="400"
       height="559"
       fetchpriority="high"
-      style="cursor: pointer;"
-      title="Click me 3 times!"
+      title="Click me 5 times!"
     />
   </div>
   <div class="recipe-wrapper hidden" id="recipe-wrapper">
-    <div class="card-content">
-      <h3>Secret Panissa Recipe Unlocked!</h3>
+    <div class="recipe">
+      <h2 class="recipe-title">Secret Panissa Recipe Unlocked!</h2>
       <ul class="recipe-list">
         <li><strong>300g</strong> chickpea flour</li>
         <li><strong>1L</strong> water</li>
@@ -40,79 +40,87 @@
 </div>
 
 <style>
-  .hidden {
-    display: none !important;
-  }
-
   .tile-logo {
-    grid-column: span 2;
-    grid-row: span 2;
     display: flex;
     align-items: stretch;
     justify-content: center;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* The logo sits on the page; a box appears only once the recipe is revealed */
+  .tile-logo.is-revealed {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
   }
 
   .logo-wrapper {
-    position: relative;
-    width: 100%;
-    height: 100%;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
     display: flex;
     justify-content: center;
     align-items: center;
-    box-sizing: border-box;
-    padding: 20px;
+    padding: 24px;
+  }
+
+  .logo {
+    display: block;
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    max-height: 460px;
+    object-fit: contain;
+    cursor: pointer;
   }
 
   .recipe-wrapper {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    flex: 1;
+    min-width: 0;
     overflow-y: auto;
   }
 
-  .recipe-desc {
-    font-size: 0.9rem;
-    color: var(--text-secondary);
-    margin-bottom: 15px;
+  .recipe {
+    padding: 32px 36px;
+  }
+
+  .recipe-title {
+    font-family: 'PwnissaLogoFont', monospace;
+    font-size: 1.25rem;
+    font-weight: 400;
+    font-synthesis: none;
+    line-height: 1.2;
+    color: var(--accent-gold);
+    margin: 0 0 20px;
   }
 
   .recipe-list {
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     color: var(--text-primary);
-    margin-bottom: 15px;
+    margin: 0 0 16px;
     padding-left: 20px;
-    line-height: 1.5;
+    line-height: 1.6;
   }
 
   .recipe-list li {
-    margin-bottom: 5px;
-  }
-
-  #main-glitch-logo {
-    width: 80%;
-    max-width: 400px;
-    height: auto;
-    max-height: 100%;
-    object-fit: contain;
-    display: block;
+    margin-bottom: 6px;
   }
 
   @media (max-width: 768px) {
-    .logo-wrapper {
-      width: 100%;
-      padding: 40px 0;
+    .logo {
+      max-height: 320px;
     }
-    #main-glitch-logo {
-      width: 80%;
-      max-width: none;
+
+    .recipe {
+      padding: 24px;
     }
   }
 </style>
 
 <script>
   document.addEventListener('DOMContentLoaded', () => {
+    const tile = document.getElementById('logo-tile');
     const logo = document.getElementById('main-glitch-logo');
     const logoWrapper = document.getElementById('logo-wrapper');
     const recipeWrapper = document.getElementById('recipe-wrapper');
@@ -133,6 +141,7 @@
           if (logoWrapper && recipeWrapper) {
             logoWrapper.classList.add('hidden');
             recipeWrapper.classList.remove('hidden');
+            tile?.classList.add('is-revealed');
           }
           clickCount = 0;
         } else {
