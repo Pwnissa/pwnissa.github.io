@@ -36,6 +36,7 @@ export async function getSortedPosts(): Promise<Post[]> {
   // Combine and sort all posts by date (newest first)
   const allPosts: Post[] = [
     ...localEntries.map(entry => ({
+      id: entry.id,
       url: `/blog/${entry.slug}`,
       frontmatter: {
         ...entry.data,

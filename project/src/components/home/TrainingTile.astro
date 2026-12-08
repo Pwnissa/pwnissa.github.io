@@ -1,29 +1,71 @@
 ---
 /**
- * TrainingTile — Link to the CTF portal.
+ * TrainingTile — Overview of Pwnissa Academy with a link to the
+ * deep-dive page and to the CTF platform.
  */
 ---
 <div class="info-card tile-training accent-green">
   <div class="card-content">
-    <h2>Training</h2>
-    <p class="stat-num">70+</p>
-    <p class="stat-text">Challenges cooked by our players for Pwnissa Academy, our CTF training program hosted at UniGe.</p>
-    <a href="https://challs.pwnissa.it" target="_blank" rel="noopener noreferrer" class="tile-link">Play on challs.pwnissa.it <span class="arrow">→</span></a>
+    <div class="training-main">
+      <p class="stat-num">70+</p>
+      <div class="training-text">
+        <h2>Training</h2>
+        <p class="stat-text">Pwnissa Academy is our CTF training program for students at the University of Genoa: eleven lessons from zero to CTF, and a platform of original challenges cooked by our players.</p>
+      </div>
+    </div>
+    <div class="training-links">
+      <a href="/training/pwnissa-academy" class="tile-link">About Pwnissa Academy <span class="arrow">→</span></a>
+      <a href="https://challs.pwnissa.it" target="_blank" rel="noopener noreferrer" class="tile-link">Play on challs.pwnissa.it <span class="arrow">↗</span></a>
+    </div>
   </div>
 </div>
 
 <style>
+  .training-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 40px;
+    width: 100%;
+  }
+
   .tile-training .stat-num {
+    flex-shrink: 0;
     font-family: 'PwnissaLogoFont', monospace;
-    font-size: 3rem;
+    font-size: 4.5rem;
     font-weight: 400;
     font-synthesis: none;
     line-height: 1;
     color: var(--tile-accent);
-    margin: 0 0 16px;
+    margin: 0;
+  }
+
+  .training-text {
+    min-width: 0;
   }
 
   .tile-training .stat-text {
-    font-size: 0.95rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    max-width: 48ch;
+    margin-bottom: 0;
+  }
+
+  .training-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+    margin-top: auto;
+    padding-top: 28px;
+  }
+
+  @media (max-width: 768px) {
+    .training-main {
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .tile-training .stat-num {
+      font-size: 3.5rem;
+    }
   }
 </style>

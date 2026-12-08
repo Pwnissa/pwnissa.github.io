@@ -1,74 +1,26 @@
 ---
 /**
- * PwnyTile — Bento grid tile featuring the Pwny mascot
+ * PwnyTile — Photo tile featuring the Pwny mascot
  * with a hidden horserace easter egg (5 clicks to trigger).
  */
 ---
 
 <div class="info-card tile-pwny accent-gold">
-  <div class="card-content">
-    <h2>Pwny</h2>
-    <p>Our mascot and the most skilled hacker in the team. Pwny helped us win the <strong>Best Mascot Award</strong> at CyberChallenge.IT 2025!</p>
-    <a href="/our-pets" class="tile-link">Meet our pets <span class="arrow">→</span></a>
-  </div>
-  <div class="pwny-image-wrapper">
+  <div class="tile-photo">
     <img src="/immagini_membri/pwny.jpg" alt="Pwny the mascot" class="pwny-img" id="pwny-easter-egg" width="853" height="862" loading="lazy" decoding="async" />
+  </div>
+  <div class="tile-caption">
+    <h2>Pwny</h2>
+    <div class="tile-caption-row">
+      <p>Best Mascot 2025</p>
+      <a href="/our-pets" class="tile-link">Meet our pets <span class="arrow">→</span></a>
+    </div>
   </div>
 </div>
 
 <style>
-  .info-card.tile-pwny {
-    flex-direction: row;
-    align-items: stretch;
-  }
-
-  .info-card.tile-pwny .card-content {
-    flex: 1 1 auto;
-  }
-
-  .pwny-image-wrapper {
-    flex: 0 0 38%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 28px 32px 28px 0;
-    min-width: 0;
-  }
-
   .pwny-img {
-    display: block;
-    max-width: 100%;
-    max-height: 240px;
-    width: auto;
-    height: auto;
-    object-fit: contain;
     cursor: pointer;
-  }
-
-  @keyframes gallop {
-    0% { transform: rotate(0deg) translateY(0); }
-    25% { transform: rotate(8deg) translateY(-3px); }
-    75% { transform: rotate(-5deg) translateY(1px); }
-    100% { transform: rotate(0deg) translateY(0); }
-  }
-
-  .racing-gallop {
-    animation: gallop 0.3s infinite ease-in-out;
-  }
-
-  @media (max-width: 768px) {
-    .info-card.tile-pwny {
-      flex-direction: column-reverse;
-    }
-
-    .pwny-image-wrapper {
-      flex: none;
-      padding: 24px 24px 0;
-    }
-
-    .pwny-img {
-      max-height: 220px;
-    }
   }
 </style>
 

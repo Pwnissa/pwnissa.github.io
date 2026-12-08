@@ -21,9 +21,9 @@ const faces = members.filter(member => member.photo.startsWith('/immagini_membri
       <img src={member.photo} alt="" loading="lazy" decoding="async" />
     ))}
   </div>
-  <div class="team-caption">
+  <div class="tile-caption">
     <h2>The team</h2>
-    <div class="team-row">
+    <div class="tile-caption-row">
       <p><strong>{memberCount}</strong> players</p>
       <a href="/members" class="tile-link">Meet the roster <span class="arrow">→</span></a>
     </div>
@@ -41,37 +41,12 @@ const faces = members.filter(member => member.photo.startsWith('/immagini_membri
     overflow: hidden;
   }
 
+  /* Faces are usually in the upper half of a photo, so crops favour the top */
   .faces img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center 35%;
     display: block;
-  }
-
-  .team-caption {
-    padding: 18px 24px 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    background: var(--bg-primary);
-  }
-
-  .tile-members .team-caption h2 {
-    margin-bottom: 8px;
-  }
-
-  .team-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-  }
-
-  .tile-members .team-row p {
-    margin: 0;
-    font-size: 0.95rem;
-  }
-
-  .tile-members .team-row .tile-link {
-    margin-top: 0;
   }
 </style>

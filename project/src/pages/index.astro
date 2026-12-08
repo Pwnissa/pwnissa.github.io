@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import type { ImageMetadata } from "astro";
 import { getSortedPosts } from '../lib/posts';
 import { members } from '../config';
 import '../styles/bento.css';
@@ -11,8 +12,23 @@ import BlogTile from "../components/home/BlogTile.astro";
 import TrainingTile from "../components/home/TrainingTile.astro";
 import PwnyTile from "../components/home/PwnyTile.astro";
 
+// Cover images of local posts, keyed by file path, so the homepage can show a
+// featured writeup without loading the full-size cover.
+const covers = import.meta.glob<{ default: ImageMetadata }>('/src/content/blog/*/images/cover.*', { eager: true });
+
 const sortedPosts = await getSortedPosts();
-const latestPosts = sortedPosts.slice(0, 3);
+
+const coverFor = (post: any): ImageMetadata | undefined => {
+  if (!post.isLocal || !post.frontmatter.image) return undefined;
+  const folder = String(post.id).split('/')[0];
+  const file = String(post.frontmatter.image).replace(/^\.\//, '');
+  return covers[`/src/content/blog/${folder}/${file}`]?.default;
+};
+
+// The featured writeup is the newest local post that really has a cover.
+const featuredPost = sortedPosts.find(post => coverFor(post)) ?? null;
+const featured = featuredPost ? { ...featuredPost, cover: coverFor(featuredPost)! } : null;
+const latestPosts = sortedPosts.filter(post => post !== featuredPost).slice(0, featured ? 2 : 3);
 ---
 
 <Layout title="Pwnissa | CTF Team">
@@ -24,10 +40,10 @@ const latestPosts = sortedPosts.slice(0, 3);
       <div class="bento-grid">
         <LogoTile />
         <AboutTile />
-        <MembersTile memberCount={members.length - 2} />
-        <BlogTile posts={latestPosts} />
-        <PwnyTile />
+        <BlogTile featured={featured} posts={latestPosts} />
         <TrainingTile />
+        <MembersTile memberCount={members.length - 2} />
+        <PwnyTile />
       </div>
     </main>
   </div>

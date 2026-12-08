@@ -19,6 +19,7 @@
   --accent-pink: #F27EB4;
   --card-bg: rgba(255, 255, 255, 0.03);
   --card-border: rgba(255, 255, 255, 0.08);
+  --container-width: 1240px;
 }
 
 * {
@@ -46,7 +47,7 @@ a {
 }
 
 .container {
-  max-width: 1100px;
+  max-width: var(--container-width);
   margin: 0 auto;
   padding: 0 20px;
 }
