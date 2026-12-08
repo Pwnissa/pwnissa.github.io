@@ -345,9 +345,9 @@
   color: var(--text-secondary);
 }
 
-/* Cover band: the cover always fills the band. The band takes the height of
-   the cover (up to a limit), so a wide banner is shown in full instead of
-   being cut at the top and bottom. Taller covers are cropped at the sides. */
+/* Cover band: the cover always fills the band. The band follows the image
+   ratio within 120–280px, so most banners keep their full height. Anything
+   that cannot fit the band is cropped centrally. */
 .tile-cover {
   width: 100%;
   aspect-ratio: var(--cover-ratio, 4 / 1);
