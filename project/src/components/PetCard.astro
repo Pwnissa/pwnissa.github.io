@@ -1,4 +1,7 @@
 ---
+/**
+ * PetCard — Photo tile for one of the team's pets.
+ */
 export interface Props {
   name: string;
   info?: string;
@@ -11,90 +14,66 @@ const { name, info, photo, tags } = Astro.props;
 const tagColors: Record<string, string> = {
   dog: "var(--accent-teal)",
   cat: "var(--accent-pink)",
-  bird: "var(--accent-blue)",
+  bird: "#5b6cff",
   reptile: "var(--accent-green)",
   fish: "var(--accent-orange)",
   mammal: "var(--accent-gold)",
-  exotic: "linear-gradient(135deg, #ff416c, #8b00ff, #00eaff)",
-  'wild-boar': "var(--accent-orange)"
+  exotic: "#8b00ff",
+  "wild-boar": "var(--accent-orange)"
 };
 
+// The card takes its accent from the kind of animal
 const firstTag = tags && tags.length > 0 ? tags[0].toLowerCase().replace(/\s+/g, '-') : '';
 const cardAccent = tagColors[firstTag] || "var(--accent-teal)";
 ---
 
-<div class="pet-card" style={`--card-accent: ${cardAccent};`}>
-  <img src={photo} alt={name} class="pet-photo" width="400" height="400" loading="lazy">
-  <div class="pet-name">{name}</div>
-  <div class="pet-info">{info || ""}</div>
-  <div class="pet-tags">
-    {tags.map(tag => (
-      <span class={`tag ${tag.toLowerCase().replace(/\s+/g, '-')}`}>{tag}</span>
-    ))}
+<article class="info-card pet-card" style={`--tile-accent: ${cardAccent};`}>
+  <div class="tile-photo pet-photo">
+    <img src={photo} alt={`Photo of ${name}`} width="400" height="400" loading="lazy" decoding="async" />
   </div>
-</div>
+  <div class="tile-caption">
+    <h2 class="pet-name">{name}</h2>
+    {info && <p class="pet-info">{info}</p>}
+    <p class="pet-tags">{tags.join(' · ')}</p>
+  </div>
+</article>
 
 <style>
-  .pet-card {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-top: 3px solid var(--card-accent);
-    border-radius: 4px;
-    padding: 30px;
-    text-align: center;
-    backdrop-filter: blur(10px);
-    transition: all 0.2s ease;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 320px;
-    height: 100%;
-    width: 100%;
-    cursor: default;
-  }
-
-  .pet-card:hover {
-    border-color: var(--card-accent);
-  }
-
+  /* The photo is square and grows a little when a neighbouring card is taller */
   .pet-photo {
-    width: 120px;
-    height: 120px;
-    border-radius: 4px;
-    object-fit: cover;
-    margin: 0 auto 20px;
-    display: block;
-    flex-shrink: 0;
+    flex: 1 1 auto;
+    aspect-ratio: 1 / 1;
   }
 
-  .pet-name {
-    font-size: 1.5rem;
+  .info-card .pet-name {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.25rem;
     font-weight: 600;
-    margin-bottom: 10px;
+    line-height: 1.3;
     color: var(--text-primary);
-    flex-shrink: 0;
   }
 
-  .pet-info {
-    font-size: 1rem;
-    color: var(--text-secondary);
-    margin-bottom: 15px;
-    min-height: 24px;
-    flex-shrink: 0;
+  .info-card .tile-caption .pet-info {
+    margin-bottom: 6px;
   }
 
-  .pet-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-    margin-top: auto;
+  .info-card .tile-caption .pet-tags {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.6;
   }
 
-  .tag {
-    padding: 2px 10px;
-    border-radius: 20px;
-    font-size: 0.7rem;
-    font-weight: 500;
+  @media (max-width: 768px) {
+    .info-card .pet-name {
+      font-size: 0.95rem;
+    }
+
+    .info-card .tile-caption .pet-info {
+      font-size: 0.75rem;
+    }
+
+    .info-card .tile-caption .pet-tags {
+      font-size: 0.65rem;
+    }
   }
 </style>

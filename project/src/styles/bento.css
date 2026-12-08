@@ -1,32 +1,11 @@
-/* src/styles/bento.css */
-.hidden {
-  display: none !important;
-}
+/* src/styles/bento.css — layout of the homepage grid */
 
-/* Visually hidden, still announced by screen readers */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.main-content-section {
-  padding: 140px 0 96px;
-  background: var(--bg-primary);
-  min-height: 100vh;
-}
-
-/* Bento Box Grid: every row is filled at each breakpoint.
+/* Every row is filled at each breakpoint.
    The story, writeups and training tiles are the main ones. Pwny sits beside
    the writeups because its nearly square photo needs a tall tile; the team
    mosaic tolerates the shorter tile beside the training tile. */
 .bento-grid {
+  --readme-inset: 68.22%;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(2, minmax(300px, auto)) repeat(2, minmax(320px, auto));
@@ -45,167 +24,60 @@
 .bento-grid .tile-pwny { grid-area: pwny; }
 .bento-grid .tile-training { grid-area: train; }
 
-/* Shared Card Styles */
-.info-card {
-  --tile-accent: var(--accent-teal);
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  min-width: 0;
-  transition: border-color 0.2s ease;
-}
-
-.info-card.accent-teal { --tile-accent: var(--accent-teal); }
-.info-card.accent-green { --tile-accent: var(--accent-green); }
-.info-card.accent-gold { --tile-accent: var(--accent-gold); }
-
-.info-card:hover,
-.info-card:focus-within {
-  border-color: color-mix(in srgb, var(--tile-accent) 45%, rgba(255, 255, 255, 0.1));
-}
-
-.card-content {
-  padding: 36px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: flex-start;
-  min-width: 0;
-}
-
-/* Tile labels use the brand's pixel font */
-.info-card h2 {
-  font-family: 'PwnissaLogoFont', monospace;
-  font-size: 1.25rem;
-  font-weight: 400;
-  font-synthesis: none;
-  line-height: 1.2;
-  color: var(--tile-accent);
-  margin: 0 0 16px;
-}
-
-.info-card p {
-  color: var(--text-secondary);
-  line-height: 1.65;
-  margin: 0 0 16px;
-  font-size: 1rem;
-}
-
-.info-card strong {
-  color: var(--text-primary);
-}
-
-/* Links */
-.info-card .tile-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: auto;
-  padding: 4px 0;
-  color: var(--tile-accent);
-  font-size: 0.95rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.info-card .tile-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.info-card .tile-link:focus-visible,
-.info-card .post-title-link:focus-visible {
-  outline: 2px solid var(--tile-accent);
-  outline-offset: 4px;
-  border-radius: 2px;
-}
-
-.info-card .tile-link .arrow {
-  display: inline-block;
-  transition: transform 0.2s ease;
-}
-
-.info-card .tile-link:hover .arrow {
-  transform: translateX(4px);
-}
-
-/* Photo tiles: image on top, caption bar underneath */
-.tile-photo {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.tile-photo img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.tile-caption {
-  padding: 18px 24px 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  background: var(--bg-primary);
-}
-
-.info-card .tile-caption h2 {
-  margin-bottom: 8px;
-}
-
-.info-card .tile-caption p {
-  margin: 0;
-  font-size: 0.95rem;
-}
-
-.tile-caption-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-}
-
-.info-card .tile-caption-row .tile-link {
-  margin-top: 0;
-}
-
-/* Click feedback shared by the logo and Pwny easter eggs */
-@keyframes vibrate {
-  0% { transform: translate(0); }
-  20% { transform: translate(-2px, 2px); }
-  40% { transform: translate(-2px, -2px); }
-  60% { transform: translate(2px, 2px); }
-  80% { transform: translate(2px, -2px); }
-  100% { transform: translate(0); }
-}
-
-.vibrating {
-  animation: vibrate 0.1s linear;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vibrating {
-    animation: none;
+/* The README tile expands over the logo tile. The clip starts at the width
+   of the collapsed tile, so the tile appears to slide open to the left. */
+@media (min-width: 769px) {
+  .bento-grid.readme-open .tile-about {
+    grid-column: 1 / -1;
+    grid-row: 1 / 3;
+    z-index: 2;
   }
 
-  .info-card .tile-link .arrow {
-    transition: none;
+  .bento-grid .tile-logo {
+    transition: opacity 0.2s ease;
+  }
+
+  .bento-grid.readme-open .tile-logo {
+    opacity: 0;
+    pointer-events: none;
+    transition-delay: 0.28s;
+  }
+
+  .bento-grid.readme-closing .tile-logo {
+    opacity: 1;
+    transition-delay: 0.08s;
+  }
+
+  .tile-about.is-opening {
+    animation: readme-open 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .tile-about.is-closing {
+    animation: readme-close 0.36s cubic-bezier(0.4, 0, 0.6, 1) both;
+  }
+
+  @keyframes readme-open {
+    from { clip-path: inset(0 0 0 var(--readme-inset)); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+
+  @keyframes readme-close {
+    from { clip-path: inset(0 0 0 0); }
+    to { clip-path: inset(0 0 0 var(--readme-inset)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tile-about.is-opening,
+    .tile-about.is-closing {
+      animation: none;
+    }
   }
 }
 
 /* Tablet */
 @media (max-width: 992px) {
   .bento-grid {
+    --readme-inset: 51.54%;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: repeat(2, minmax(250px, auto)) minmax(300px, auto) minmax(240px, auto) minmax(400px, auto);
     grid-template-areas:
@@ -216,18 +88,10 @@
       "team  pwny";
     gap: 24px;
   }
-
-  .card-content {
-    padding: 28px;
-  }
 }
 
 /* Mobile */
 @media (max-width: 768px) {
-  .main-content-section {
-    padding: 120px 0 64px;
-  }
-
   .bento-grid {
     grid-template-columns: 1fr;
     grid-template-rows: minmax(340px, auto) repeat(3, minmax(240px, auto)) minmax(380px, auto) minmax(400px, auto);
@@ -239,9 +103,5 @@
       "team"
       "pwny";
     gap: 20px;
-  }
-
-  .card-content {
-    padding: 24px;
   }
 }

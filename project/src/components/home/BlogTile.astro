@@ -38,113 +38,67 @@ const featuredMeta = featured
 
 <div class="info-card tile-blog accent-green">
   {featured && (
-    <div class="featured-cover" aria-hidden="true">
+    <div class="tile-cover" aria-hidden="true">
       <Image src={featured.cover} width={1000} alt="" loading="lazy" decoding="async" />
     </div>
   )}
   <div class="card-content">
     <div class="tile-head">
       <h2>Writeups</h2>
-      <a href="/blog" class="tile-link">All writeups <span class="arrow">→</span></a>
+      <a href="/blog" class="tile-link">All writeups <span class="arrow" aria-hidden="true">→</span></a>
     </div>
-    <div class="post-columns">
-      {featured && (
-        <div class="featured">
-          <a href={featured.url} class="post-title-link featured-title">{featured.frontmatter.title}</a>
-          <div class="post-meta">
-            {featuredMeta.map(item => <span>{item}</span>)}
-          </div>
+    {featured && (
+      <div class="featured">
+        <a href={featured.url} class="post-title-link featured-title">{featured.frontmatter.title}</a>
+        <div class="post-meta">
+          {featuredMeta.map(item => <span>{item}</span>)}
         </div>
-      )}
-      <ul class="post-list">
-        {posts.map(post => (
-          <li class="post-item">
-            <a href={post.url} target={post.isLocal ? '_self' : '_blank'} rel={post.isLocal ? '' : 'noopener noreferrer'} class="post-title-link">
-              {post.frontmatter.title}
-              {!post.isLocal && <span class="external-icon"><span class="sr-only">External post</span>↗</span>}
-            </a>
-            <div class="post-meta">
-              {[formatDate(post.frontmatter.date), post.frontmatter.author].map(item => <span>{item}</span>)}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
+      </div>
+    )}
+    <ul class="post-list">
+      {posts.map(post => (
+        <li class="post-item">
+          <a href={post.url} target={post.isLocal ? '_self' : '_blank'} rel={post.isLocal ? '' : 'noopener noreferrer'} class="post-title-link">
+            {post.frontmatter.title}
+            {!post.isLocal && <span class="external-icon"><span class="sr-only">External post</span>↗</span>}
+          </a>
+          <div class="post-meta">
+            {[formatDate(post.frontmatter.date), post.frontmatter.author].map(item => <span>{item}</span>)}
+          </div>
+        </li>
+      ))}
+    </ul>
   </div>
 </div>
 
 <style>
-  /* Covers come in very different shapes, so they are shown whole and never cropped */
-  .featured-cover {
-    height: 200px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    background: var(--bg-primary);
-  }
-
-  .featured-cover :global(img) {
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    display: block;
-  }
-
-  .tile-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 4px 16px;
+  /* The featured post spans the full width; the other posts sit side by side
+     underneath it, with the same gap in both directions. */
+  .featured {
     width: 100%;
     margin-bottom: 28px;
   }
 
-  .info-card .tile-head h2 {
-    margin-bottom: 0;
-  }
-
-  .info-card .tile-head .tile-link {
-    margin-top: 0;
-  }
-
-  .post-columns {
+  .post-list {
+    list-style: none;
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 28px;
     width: 100%;
-    margin-bottom: 28px;
+    margin: 0;
+    padding: 0;
   }
 
-  /* Without a featured post the list takes the whole width */
-  .post-columns:has(> :only-child) {
-    grid-template-columns: 1fr;
+  .post-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
 
   .featured {
     display: flex;
     flex-direction: column;
     gap: 6px;
-  }
-
-  .post-list {
-    list-style: none;
-    margin: 0;
-    padding: 0 0 0 28px;
-    border-left: 1px solid rgba(255, 255, 255, 0.08);
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .post-item {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
   }
 
   .post-title-link {
@@ -164,44 +118,14 @@ const featuredMeta = featured
     color: var(--tile-accent);
   }
 
-  .post-meta {
-    display: flex;
-    flex-wrap: wrap;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.8rem;
-    color: var(--text-secondary);
-  }
-
-  .post-meta span {
-    margin-right: 8px;
-  }
-
-  .post-meta span:not(:first-child)::before {
-    content: "·";
-    margin-right: 8px;
-  }
-
-  .external-icon {
-    margin-left: 6px;
-    font-size: 0.85em;
-    color: var(--text-secondary);
-  }
-
   @media (max-width: 768px) {
-    .featured-cover {
-      height: 180px;
-    }
-
-    .post-columns {
-      grid-template-columns: 1fr;
-      gap: 20px;
+    .featured {
+      margin-bottom: 20px;
     }
 
     .post-list {
-      border-left: 0;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding-left: 0;
-      padding-top: 20px;
+      grid-template-columns: 1fr;
+      gap: 20px;
     }
   }
 </style>

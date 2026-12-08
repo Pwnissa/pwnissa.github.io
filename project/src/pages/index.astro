@@ -1,8 +1,9 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import type { ImageMetadata } from "astro";
 import { getSortedPosts } from '../lib/posts';
+import { getCover } from '../lib/covers';
 import { members } from '../config';
+import '../styles/tiles.css';
 import '../styles/bento.css';
 
 import LogoTile from "../components/home/LogoTile.astro";
@@ -12,22 +13,11 @@ import BlogTile from "../components/home/BlogTile.astro";
 import TrainingTile from "../components/home/TrainingTile.astro";
 import PwnyTile from "../components/home/PwnyTile.astro";
 
-// Cover images of local posts, keyed by file path, so the homepage can show a
-// featured writeup without loading the full-size cover.
-const covers = import.meta.glob<{ default: ImageMetadata }>('/src/content/blog/*/images/cover.*', { eager: true });
-
 const sortedPosts = await getSortedPosts();
 
-const coverFor = (post: any): ImageMetadata | undefined => {
-  if (!post.isLocal || !post.frontmatter.image) return undefined;
-  const folder = String(post.id).split('/')[0];
-  const file = String(post.frontmatter.image).replace(/^\.\//, '');
-  return covers[`/src/content/blog/${folder}/${file}`]?.default;
-};
-
 // The featured writeup is the newest local post that really has a cover.
-const featuredPost = sortedPosts.find(post => coverFor(post)) ?? null;
-const featured = featuredPost ? { ...featuredPost, cover: coverFor(featuredPost)! } : null;
+const featuredPost = sortedPosts.find(post => getCover(post)) ?? null;
+const featured = featuredPost ? { ...featuredPost, cover: getCover(featuredPost)! } : null;
 const latestPosts = sortedPosts.filter(post => post !== featuredPost).slice(0, featured ? 2 : 3);
 ---
 
@@ -35,7 +25,7 @@ const latestPosts = sortedPosts.filter(post => post !== featuredPost).slice(0, f
   <link rel="preload" href="/logo-glitch.webp" as="image" type="image/webp" slot="head" />
   <link rel="preload" href="/fonts/G7_Cube_5.ttf" as="font" type="font/ttf" crossorigin slot="head" />
 
-  <div class="main-content-section">
+  <div class="page-section">
     <main class="container">
       <div class="bento-grid">
         <LogoTile />

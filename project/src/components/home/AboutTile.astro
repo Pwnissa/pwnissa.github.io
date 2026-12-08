@@ -1,20 +1,48 @@
 ---
 /**
- * AboutTile — Bento grid tile telling the team's story,
- * with the University of Genoa credit.
+ * AboutTile — "README.md" tile with the team's story. Clicking it expands
+ * the tile over the logo and reveals two more sections.
+ *
+ * On wide screens the tile slides open to the left, so the story text and the
+ * University credit keep their position and the extra sections appear beside
+ * them. On phones the extra sections are appended below the story.
  */
 ---
 
-<div class="info-card tile-about accent-teal">
-  <div class="card-content">
-    <h2>Our story</h2>
-    <p>We are the <strong>official Capture the Flag hacking team</strong> of the <strong>University of Genoa</strong>. Composed of Bachelor's, Master's, and Doctoral students united by a passion for cybersecurity, we actively improve our skills in national and international competitions.</p>
+<div class="info-card tile-about accent-teal" id="readme-tile">
+  <div class="card-content readme">
+    <div class="readme-head">
+      <h2>README.md</h2>
+      <button type="button" class="tile-link readme-toggle" id="readme-toggle" aria-expanded="false" aria-controls="readme-more">
+        <span class="readme-toggle-label">Read more</span>
+        <span class="arrow" aria-hidden="true">↓</span>
+      </button>
+    </div>
 
-    <p>Pwnissa started in the summer of 2025, when a few UniGe students who had just finished CyberChallenge.IT decided to keep playing together.</p>
+    <div class="readme-more" id="readme-more" hidden>
+      <section class="readme-section">
+        <h3>What we do</h3>
+        <p>We tackle challenges in pwn, web, crypto, reversing, network, horse racing, and much more. Our goal is to learn while having fun.</p>
+        <p>When a challenge really grabs our attention, we dive deeper by writing detailed writeups and developing custom tools, which we share publicly.</p>
+      </section>
+      <section class="readme-section">
+        <h3>Where to find us</h3>
+        <p>DIBRIS, Università degli Studi di Genova, Via Dodecaneso, Genova.</p>
+        <ul class="readme-links">
+          <li><a href="https://github.com/pwnissa" target="_blank" rel="noopener noreferrer">GitHub <span class="arrow" aria-hidden="true">↗</span></a></li>
+          <li><a href="https://ctftime.org/team/386813" target="_blank" rel="noopener noreferrer">CTFtime <span class="arrow" aria-hidden="true">↗</span></a></li>
+          <li><a href="mailto:info@pwnissa.it">info@pwnissa.it</a></li>
+        </ul>
+      </section>
+    </div>
 
-    <p>Our name comes from <strong>pwn</strong> + <strong>panissa</strong>, a traditional Ligurian street food made from fried chickpeas.</p>
+    <div class="readme-story">
+      <p>We are the <strong>official Capture the Flag hacking team</strong> of the <strong>University of Genoa</strong>. Composed of Bachelor's, Master's, and Doctoral students united by a passion for cybersecurity, we actively improve our skills in national and international competitions.</p>
 
-    <div class="supported">
+      <p>Our name comes from <strong>pwn</strong> + <strong>panissa</strong>, a traditional Ligurian street food made from fried chickpeas.</p>
+    </div>
+
+    <div class="readme-credit">
       <img src="/UniGe_white.png" alt="DIBRIS UniGe Logo" width="480" height="122" loading="lazy" />
       <p>Supported by the University of Genoa</p>
     </div>
@@ -22,14 +50,96 @@
 </div>
 
 <style>
-  .tile-about .supported {
-    margin-top: auto;
+  /* The tile covers the logo when expanded, so its background must be opaque */
+  .tile-about {
+    background: #101010;
+  }
+
+  .tile-about:not(.is-open) {
+    cursor: pointer;
+  }
+
+  .readme-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 16px;
     width: 100%;
+    margin-bottom: 16px;
+  }
+
+  .info-card .readme-head h2 {
+    margin-bottom: 0;
+  }
+
+  .info-card .readme-toggle {
+    margin-top: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .readme-story,
+  .readme-more,
+  .readme-credit {
+    width: 100%;
+  }
+
+  .readme-more[hidden] {
+    display: none;
+  }
+
+  .readme-section h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 12px;
+  }
+
+  .readme-section p:last-child {
+    margin-bottom: 0;
+  }
+
+  .readme-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+
+  .readme-links a {
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .readme-links a:hover {
+    color: var(--tile-accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .readme-links a:focus-visible {
+    outline: 2px solid var(--tile-accent);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  .readme-links .arrow {
+    color: var(--text-secondary);
+    margin-left: 4px;
+  }
+
+  .readme-credit {
+    margin-top: auto;
     padding-top: 24px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  .tile-about .supported img {
+  .readme-credit img {
     display: block;
     width: 200px;
     max-width: 100%;
@@ -37,8 +147,160 @@
     margin-bottom: 10px;
   }
 
-  .tile-about .supported p {
+  .readme-credit p {
     margin: 0;
     font-size: 0.85rem;
   }
+
+  @keyframes readme-fade {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .readme-story p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Phones: the tile grows downwards and the extra sections follow the story */
+  @media (max-width: 768px) {
+    .readme-head { order: 0; }
+    .readme-story { order: 1; margin-bottom: 24px; }
+    .readme-more { order: 2; animation: readme-fade 0.3s ease-out; }
+    .readme-credit { order: 3; }
+  }
+
+  /* Wide screens: three columns. The last one keeps the width and position of
+     the collapsed tile, so the story text does not move. */
+  @media (min-width: 769px) {
+    :global(.bento-grid.readme-open) .readme {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) calc((100% + 18px) / 3 - 74px);
+      grid-template-rows: auto 1fr auto;
+      column-gap: 28px;
+      align-items: start;
+    }
+
+    :global(.bento-grid.readme-open) .readme-head {
+      grid-column: 1 / -1;
+    }
+
+    :global(.bento-grid.readme-open) .readme-more {
+      grid-column: 1 / 3;
+      grid-row: 2 / 4;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 28px;
+      animation: readme-fade 0.3s ease-out;
+    }
+
+    :global(.bento-grid.readme-open) .readme-story {
+      grid-column: 3;
+      grid-row: 2;
+    }
+
+    :global(.bento-grid.readme-open) .readme-credit {
+      grid-column: 3;
+      grid-row: 3;
+      align-self: end;
+    }
+  }
+
+  /* Tablet: two columns, with the two sections stacked on the left */
+  @media (min-width: 769px) and (max-width: 992px) {
+    :global(.bento-grid.readme-open) .readme {
+      grid-template-columns: minmax(0, 1fr) calc((100% + 34px) / 2 - 58px);
+      column-gap: 24px;
+    }
+
+    :global(.bento-grid.readme-open) .readme-more {
+      grid-column: 1;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    :global(.bento-grid.readme-open) .readme-story {
+      grid-column: 2;
+    }
+
+    :global(.bento-grid.readme-open) .readme-credit {
+      grid-column: 2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .readme-more {
+      animation: none;
+    }
+  }
 </style>
+
+<script>
+  const grid = document.querySelector('.bento-grid');
+  const tile = document.getElementById('readme-tile');
+  const toggle = document.getElementById('readme-toggle');
+  const more = document.getElementById('readme-more');
+
+  if (grid && tile && toggle && more) {
+    const label = toggle.querySelector('.readme-toggle-label');
+    const arrow = toggle.querySelector('.arrow');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const wide = window.matchMedia('(min-width: 769px)');
+    const DURATION = 360;
+    let open = false;
+    let animating = false;
+
+    const onEnd = (event) => {
+      if (event.target === tile) finish();
+    };
+
+    function finish() {
+      if (!animating) return;
+      animating = false;
+      tile.removeEventListener('animationend', onEnd);
+      tile.classList.remove('is-opening', 'is-closing');
+      grid.classList.remove('readme-closing');
+      if (!open) grid.classList.remove('readme-open');
+    }
+
+    function setOpen(next) {
+      if (next === open || animating) return;
+      open = next;
+      toggle.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? 'Show less' : 'Read more';
+      arrow.textContent = open ? '↑' : '↓';
+      more.hidden = !open;
+      tile.classList.toggle('is-open', open);
+
+      // On wide screens the tile wipes over the logo; elsewhere it just grows in place.
+      if (!wide.matches || reduceMotion.matches) {
+        grid.classList.toggle('readme-open', open);
+        return;
+      }
+
+      animating = true;
+      if (open) grid.classList.add('readme-open');
+      else grid.classList.add('readme-closing');
+      tile.classList.add(open ? 'is-opening' : 'is-closing');
+      tile.addEventListener('animationend', onEnd);
+      window.setTimeout(finish, DURATION + 200);
+    }
+
+    tile.addEventListener('click', (event) => {
+      if (event.target.closest('#readme-toggle')) {
+        setOpen(!open);
+        return;
+      }
+      // Links inside the README work as usual
+      if (event.target.closest('a')) return;
+      // The collapsed tile opens from anywhere; when open, only the control closes it
+      if (!open) setOpen(true);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && open) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+</script>

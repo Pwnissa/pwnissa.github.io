@@ -7,15 +7,15 @@
 <div class="info-card tile-training accent-green">
   <div class="card-content">
     <div class="training-main">
-      <p class="stat-num">70+</p>
+      <p class="stat-num">80+</p>
       <div class="training-text">
         <h2>Training</h2>
-        <p class="stat-text">Pwnissa Academy is our CTF training program for students at the University of Genoa: eleven lessons from zero to CTF, and a platform of original challenges cooked by our players.</p>
+        <p class="stat-text">challenges on our training platform, cooked by our players for Pwnissa Academy, our CTF training program for students at the University of Genoa.</p>
       </div>
     </div>
     <div class="training-links">
-      <a href="/training/pwnissa-academy" class="tile-link">About Pwnissa Academy <span class="arrow">→</span></a>
-      <a href="https://challs.pwnissa.it" target="_blank" rel="noopener noreferrer" class="tile-link">Play on challs.pwnissa.it <span class="arrow">↗</span></a>
+      <a href="/training/pwnissa-academy" class="tile-link">About Pwnissa Academy <span class="arrow" aria-hidden="true">→</span></a>
+      <a href="https://challs.pwnissa.it" target="_blank" rel="noopener noreferrer" class="tile-link">Play on challs.pwnissa.it <span class="arrow" aria-hidden="true">↗</span></a>
     </div>
   </div>
 </div>
@@ -53,7 +53,7 @@
   .training-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 32px;
+    gap: 8px 48px;
     margin-top: auto;
     padding-top: 28px;
   }
@@ -66,6 +66,11 @@
 
     .tile-training .stat-num {
       font-size: 3.5rem;
+    }
+
+    .training-links {
+      flex-direction: column;
+      gap: 12px;
     }
   }
 </style>

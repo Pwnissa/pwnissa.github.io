@@ -1,74 +1,28 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PostCard from '../components/PostCard.astro';
-import { BLOG_TITLE } from '../consts';
 import { getSortedPosts } from '../lib/posts';
+import { getCover } from '../lib/covers';
+import '../styles/tiles.css';
 
 const sortedPosts = await getSortedPosts();
-
 ---
 
 <Layout title="Blog | Pwnissa">
-  <div class="blog-listing">
+  <link rel="preload" href="/fonts/G7_Cube_5.ttf" as="font" type="font/ttf" crossorigin slot="head" />
+
+  <div class="page-section">
     <div class="container">
-      <div class="blog-header">
-        <h1>Our articles</h1>
-        <p>Check out our technical analyses, writeups and cybersecurity guides</p>
-      </div>
-      
-      <div class="posts-grid">
+      <header class="page-header">
+        <h1 class="page-title">Writeups</h1>
+        <p class="page-subtitle">Check out our technical analyses, writeups and cybersecurity guides</p>
+      </header>
+
+      <div class="tile-grid tile-grid--2">
         {sortedPosts.map(post => (
-          <PostCard post={post} />
+          <PostCard post={post} cover={getCover(post)} />
         ))}
       </div>
     </div>
   </div>
 </Layout>
-
-<style>
-  .blog-listing {
-    min-height: 100vh;
-    padding: 100px 0 60px;
-    background: var(--bg-primary);
-  }
-
-  .blog-header {
-    text-align: center;
-    margin-bottom: 60px;
-  }
-
-  .blog-header h1 {
-    font-size: 3rem;
-    font-weight: 700;
-    margin-bottom: 20px;
-    background: var(--accent-gold);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .blog-header p {
-    font-size: 1.2rem;
-    color: var(--text-secondary);
-    max-width: 600px;
-    margin: 0 auto;
-  }
-
-  .posts-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-    gap: 30px;
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
-  @media (max-width: 768px) {
-    .posts-grid {
-      grid-template-columns: 1fr;
-    }
-    
-    .blog-header h1 {
-      font-size: 2rem;
-    }
-  }
-</style>

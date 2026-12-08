@@ -1,7 +1,8 @@
 ---
 /**
  * MembersTile — Bento grid tile showing a mosaic of member photos
- * with a link to the members page.
+ * with a link to the members page. Every few seconds one photo is
+ * swapped for another member's photo.
  */
 import { members } from '../../config';
 
@@ -11,11 +12,15 @@ export interface Props {
 
 const { memberCount } = Astro.props;
 
-// Faces shown in the mosaic: the first members whose photo is hosted on the site.
-const faces = members.filter(member => member.photo.startsWith('/immagini_membri/')).slice(0, 6);
+// Members whose photo is hosted on the site (Pwny has its own tile).
+const roster = members
+  .filter(member => member.photo.startsWith('/immagini_membri/') && member.nickname !== 'Pwny')
+  .map(member => ({ nickname: member.nickname, photo: member.photo }));
+
+const faces = roster.slice(0, 6);
 ---
 
-<div class="info-card tile-members accent-teal">
+<div class="info-card tile-members accent-teal" id="team-tile" data-photos={JSON.stringify(roster.map(member => member.photo))}>
   <div class="faces" aria-hidden="true">
     {faces.map(member => (
       <img src={member.photo} alt="" loading="lazy" decoding="async" />
@@ -25,7 +30,7 @@ const faces = members.filter(member => member.photo.startsWith('/immagini_membri
     <h2>The team</h2>
     <div class="tile-caption-row">
       <p><strong>{memberCount}</strong> players</p>
-      <a href="/members" class="tile-link">Meet the roster <span class="arrow">→</span></a>
+      <a href="/members" class="tile-link">Meet the roster <span class="arrow" aria-hidden="true">→</span></a>
     </div>
   </div>
 </div>
@@ -50,3 +55,88 @@ const faces = members.filter(member => member.photo.startsWith('/immagini_membri
     display: block;
   }
 </style>
+
+<script>
+  const tile = document.getElementById('team-tile');
+
+  if (tile) {
+    const faces = Array.from(tile.querySelectorAll('.faces img'));
+    const photos: string[] = JSON.parse(tile.dataset.photos ?? '[]');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    if (faces.length > 0 && photos.length > faces.length && !reduceMotion.matches && typeof faces[0].animate === 'function') {
+      const INTERVAL = 3000;
+      let next = faces.length; // position in the photo list of the next photo to show
+      let lastCell = -1;
+      let busy = false;
+      let timer: ReturnType<typeof setInterval> | undefined;
+
+      const preload = (src: string) => new Promise<boolean>((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(true);
+        img.onerror = () => resolve(false);
+        img.src = src;
+      });
+
+      const swap = async () => {
+        if (busy || document.hidden) return;
+        busy = true;
+        try {
+          // Next photo in the list that is not currently on screen
+          let photo: string | undefined;
+          for (let i = 0; i < photos.length; i++) {
+            const candidate = photos[(next + i) % photos.length];
+            if (!faces.some((img) => img.getAttribute('src') === candidate)) {
+              photo = candidate;
+              next = (next + i + 1) % photos.length;
+              break;
+            }
+          }
+          if (!photo || !(await preload(photo))) return;
+
+          let cell = Math.floor(Math.random() * faces.length);
+          if (cell === lastCell) cell = (cell + 1) % faces.length;
+          lastCell = cell;
+          const img = faces[cell];
+
+          await img.animate(
+            [
+              { transform: 'scaleX(1)', opacity: 1 },
+              { transform: 'scaleX(0.1)', opacity: 0 },
+            ],
+            { duration: 220, easing: 'ease-in', fill: 'forwards' },
+          ).finished;
+
+          img.src = photo;
+          img.animate(
+            [
+              { transform: 'scaleX(0.1)', opacity: 0 },
+              { transform: 'scaleX(1)', opacity: 1 },
+            ],
+            { duration: 220, easing: 'ease-out' },
+          );
+        } finally {
+          busy = false;
+        }
+      };
+
+      const start = () => {
+        if (!timer) timer = setInterval(swap, INTERVAL);
+      };
+      const stop = () => {
+        clearInterval(timer);
+        timer = undefined;
+      };
+
+      // Only run while the tile is on screen and the tab is visible
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          entries.forEach((entry) => (entry.isIntersecting ? start() : stop()));
+        }, { threshold: 0.2 }).observe(tile);
+      } else {
+        start();
+      }
+      document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    }
+  }
+</script>
