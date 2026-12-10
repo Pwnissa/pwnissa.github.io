@@ -15,9 +15,12 @@ const faces = roster.slice(0, 6);
 ---
 
 <div class="info-card tile-members accent-teal" id="team-tile" data-photos={JSON.stringify(roster.map(member => member.photo))}>
+  <!-- Intrinsic square dimensions keep the tile height stable: the CSS still
+       sizes and crops each photo, but a swapped-in picture with a different
+       aspect ratio can no longer resize the mosaic. -->
   <div class="faces" aria-hidden="true">
     {faces.map(member => (
-      <img src={member.photo} alt="" loading="lazy" decoding="async" />
+      <img src={member.photo} alt="" width="400" height="400" loading="lazy" decoding="async" />
     ))}
   </div>
   <div class="tile-caption">
@@ -40,10 +43,13 @@ const faces = roster.slice(0, 6);
     overflow: hidden;
   }
 
-  /* Faces are usually in the upper half of a photo, so crops favour the top */
+  /* Faces are usually in the upper half of a photo, so crops favour the top.
+     The square aspect-ratio overrides each photo's natural ratio, so a
+     swapped-in picture can never resize the tile. */
   .faces img {
     width: 100%;
     height: 100%;
+    aspect-ratio: 1 / 1;
     object-fit: cover;
     object-position: center 35%;
     display: block;

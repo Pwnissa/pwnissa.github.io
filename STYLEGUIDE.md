@@ -217,6 +217,8 @@ pwny
 
 Rows are `minmax(300px, auto)` twice and `minmax(320px, auto)` twice on desktop, with 28px gaps. The README overlay uses `--readme-inset` (68.22% desktop, 51.54% tablet) to keep the collapsed story column in place. If you add or reorder a tile, update the area map at all three breakpoints and re-measure the README wipe.
 
+The team mosaic gives every face `width`/`height` attributes and a square CSS `aspect-ratio` in `MembersTile.astro`, so the carousel cannot resize the tile when it swaps in a photo with a different aspect ratio. Keep both when editing the tile.
+
 Primary hierarchy is story, Blog, Training. Do not add a new primary tile without the user asking for it.
 
 ## 6. Components
