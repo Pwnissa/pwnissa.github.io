@@ -8,9 +8,14 @@ export interface Props {
   title: string;
   description?: string;
   navbarAutoHide?: boolean;
+  /**
+   * Preloads the PwnissaLogoFont on pages that render a page title or a tile
+   * label with it (every redesigned page). Article pages leave it off.
+   */
+  pixelFont?: boolean;
 }
 
-const { title, description = "Team CTF di sicurezza informatica - Università di Genova", navbarAutoHide = false } = Astro.props;
+const { title, description = "Team CTF di sicurezza informatica - Università di Genova", navbarAutoHide = false, pixelFont = false } = Astro.props;
 
 // Determine OG Image URL dynamically
 const pathname = Astro.url.pathname;
@@ -52,15 +57,7 @@ const canonicalURL = new URL(pathname, Astro.site);
     </noscript>
     
     <slot name="head" />
-    <style>
-      @font-face {
-        font-family: 'PwnissaLogoFont';
-        src: url('/fonts/G7_Cube_5.ttf') format('truetype');
-        font-weight: normal;
-        font-style: normal;
-        font-display: swap;
-      }
-    </style>
+    {pixelFont && <link rel="preload" href="/fonts/G7_Cube_5.ttf" as="font" type="font/ttf" crossorigin />}
     <!-- Pixel Code for https://simplifyanalytics.app/ -->
     <script defer src="https://simplifyanalytics.app/pixel/zDcCr0DG1O2iPWc2"></script>
     <!-- END Pixel Code -->

@@ -1,5 +1,6 @@
 import { memberBlogFeeds } from '../data/feeds';
 import { fetchAllMemberPosts, type MemberPost } from './rss-fetcher';
+import { toDateKey } from './dates';
 import { getCollection } from 'astro:content';
 
 export interface PostFrontmatter {
@@ -53,7 +54,7 @@ export async function getSortedPosts(): Promise<Post[]> {
       frontmatter: {
         title: entry.data.title,
         author: entry.data.author,
-        date: new Date(entry.data.date).toISOString().split('T')[0],
+        date: toDateKey(entry.data.date),
         tags: entry.data.tags,
         image: entry.data.image,
       },
@@ -64,7 +65,7 @@ export async function getSortedPosts(): Promise<Post[]> {
       frontmatter: {
         title: post.title,
         author: post.author,
-        date: new Date(post.pubDate).toISOString().split('T')[0],
+        date: toDateKey(post.pubDate),
         tags: post.tags,
         description: post.description,
       },

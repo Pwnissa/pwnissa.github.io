@@ -2,6 +2,8 @@
 /**
  * MemberCard — Photo tile for one member of the roster.
  */
+import { memberAccent } from '../lib/accents';
+
 export interface Props {
   nickname: string;
   name?: string;
@@ -16,21 +18,8 @@ const { nickname, name, photo, link, tags } = Astro.props;
 // would treat it as a relative path.
 const hasValidLink = Boolean(link && link.startsWith('http'));
 
-const tagColors: Record<string, string> = {
-  web: "var(--accent-teal)",
-  network: "var(--accent-blue)",
-  misc: "var(--accent-pink)",
-  pwn: "var(--accent-green)",
-  crypto: "var(--accent-orange)",
-  reverse: "var(--accent-gold)",
-  infra: "rgba(113, 0, 205, 1)",
-  bureaucracy: "rgb(1,28,85)",
-  gambling: "#8b00ff"
-};
-
 // The card takes its accent from the member's main category
-const firstTag = tags && tags.length > 0 ? tags[0].toLowerCase().replace(/\s+/g, '-') : '';
-const cardAccent = tagColors[firstTag] || "var(--accent-teal)";
+const cardAccent = memberAccent({ tags });
 
 // Some members only go by their nickname
 const displayName = name && name !== nickname ? name : '';

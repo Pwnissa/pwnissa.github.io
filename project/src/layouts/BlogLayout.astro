@@ -1,5 +1,6 @@
 ---
 import Layout from './Layout.astro';
+import { formatDate } from '../lib/dates';
 import '../styles/blog.css';
 
 export interface Props {
@@ -33,7 +34,7 @@ const { frontmatter } = Astro.props;
             <h1>{frontmatter.title}</h1>
             <div class="meta-info">
               <span class="author">di {frontmatter.author}</span>
-              <span class="date">{new Date(frontmatter.date).toLocaleDateString('it-IT')}</span>
+              <span class="date">{formatDate(frontmatter.date)}</span>
               <div class="tags">
                 {frontmatter.tags.map(tag => (
                   <span class={`tag ${tag.toLowerCase().replace(/\s+/g, '-')}`}>{tag}</span>

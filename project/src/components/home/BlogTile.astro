@@ -5,6 +5,7 @@
  */
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import { formatDate } from '../../lib/dates';
 
 export interface Props {
   featured: {
@@ -30,7 +31,6 @@ export interface Props {
 
 const { featured, posts } = Astro.props;
 
-const formatDate = (date: string) => new Date(date).toLocaleDateString('it-IT');
 const featuredMeta = featured
   ? [formatDate(featured.frontmatter.date), featured.frontmatter.author, ...(featured.frontmatter.tags ?? []).slice(0, 2)]
   : [];

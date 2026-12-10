@@ -2,6 +2,8 @@
 /**
  * PetCard — Photo tile for one of the team's pets.
  */
+import { petAccent } from '../lib/accents';
+
 export interface Props {
   name: string;
   info?: string;
@@ -11,20 +13,8 @@ export interface Props {
 
 const { name, info, photo, tags } = Astro.props;
 
-const tagColors: Record<string, string> = {
-  dog: "var(--accent-teal)",
-  cat: "var(--accent-pink)",
-  bird: "#5b6cff",
-  reptile: "var(--accent-green)",
-  fish: "var(--accent-orange)",
-  mammal: "var(--accent-gold)",
-  exotic: "#8b00ff",
-  "wild-boar": "var(--accent-orange)"
-};
-
 // The card takes its accent from the kind of animal
-const firstTag = tags && tags.length > 0 ? tags[0].toLowerCase().replace(/\s+/g, '-') : '';
-const cardAccent = tagColors[firstTag] || "var(--accent-teal)";
+const cardAccent = petAccent({ tags });
 ---
 
 <article class="info-card pet-card" style={`--tile-accent: ${cardAccent};`}>

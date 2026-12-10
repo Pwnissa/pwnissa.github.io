@@ -31,7 +31,7 @@ This is the working reference for feature agents. Code is the source of truth fo
 | `project/src/components/home/*` | The six homepage tiles | Homepage content |
 | `project/src/components/*Card.astro` | `PostCard`, `MemberCard`, `PetCard` | Listing pages |
 | `project/src/data/*.ts` | `members`, `pets`, `feeds` (+ derived `players`) | Members, pets, and Blog aggregation data |
-| `project/src/lib/posts.ts` | `Post`/`LocalPost`/`ExternalPost` types, `getSortedPosts` | Blog listing, homepage, OG images |
+| `project/src/lib/*` | `posts` (Post types, `getSortedPosts`), `covers`, `rss-fetcher`, `dates` (`formatDate`, `toDateKey`), `accents` (tag-to-accent maps) | Blog data, shared helpers |
 | `project/src/layouts/Layout.astro` | Navbar, footer, head, global styles | Every page |
 
 **Out of scope.** `/about`, the article body (`blog.css`), `Callout.astro`, `tags.css`, `.cta-button`, `.intro-section`, `.section`, and `.section-content` are legacy. Do not use or extend them for new work. If you touch a legacy page, port it to the page shell and tile components instead of copying old styles.
@@ -69,7 +69,7 @@ Defined in `project/src/styles/global.css`:
 
 Tile surface values are local to `.info-card`: fill `rgba(255,255,255,.025)`, border `rgba(255,255,255,.1)`, hover border `color-mix(in srgb, var(--tile-accent) 45%, rgba(255,255,255,.1))`. Inner hairlines are `rgba(255,255,255,.08)`.
 
-Do not add a colour token for a one-off. Use an existing accent, or a data colour already mapped in `MemberCard`/`PetCard`/`tags.css`.
+Do not add a colour token for a one-off. Use an existing accent, or a data colour already mapped in `lib/accents.ts` (or `tags.css` for article tags).
 
 ### Type
 
@@ -116,7 +116,7 @@ Radius: 4px on cards and media. Hairlines: 1px, white at 8–10%. Never use a sh
 
 - Inter carries all reading text and UI. Weights used: 400, 500, 600.
 - JetBrains Mono is for dates, authors, tags, metadata, and edition labels. Tags on cards are plain text joined with ` · `, not pills.
-- Dates are formatted with `toLocaleDateString('it-IT')` for consistency with the rest of the site.
+- Dates are formatted with `formatDate` from `lib/dates.ts` (site-wide `it-IT`). Do not hand-roll `toLocaleDateString` calls in components.
 
 ### Headings
 
@@ -148,8 +148,7 @@ The site has three working widths: desktop (>992), tablet (769–992), and phone
 import Layout from '../../layouts/Layout.astro';
 import '../../styles/tiles.css';
 ---
-<Layout title="Page name | Pwnissa" description="One sentence about the page.">
-  <link rel="preload" href="/fonts/G7_Cube_5.ttf" as="font" type="font/ttf" crossorigin slot="head" />
+<Layout title="Page name | Pwnissa" description="One sentence about the page." pixelFont>
 
   <div class="page-section">
     <div class="container">
@@ -163,7 +162,7 @@ import '../../styles/tiles.css';
 </Layout>
 ```
 
-Adjust relative imports to the page depth. Preload the pixel font on every page that uses `page-title` or a tile label. Do not duplicate the navbar or footer; `Layout` adds them.
+Adjust relative imports to the page depth. Pass `pixelFont` to `Layout` on every page that renders `page-title` or a tile label with it; the layout injects the preload, so a new page cannot forget it. Do not duplicate the navbar or footer; `Layout` adds them.
 
 ### Footer
 
@@ -289,7 +288,7 @@ Primary hierarchy is story, Blog, Training. Do not add a new primary tile withou
 - `.tile-caption` is the bar underneath. Keep names in Inter, not the pixel font.
 - Member and pet photos use a square `aspect-ratio: 1 / 1`. They grow together when a neighbour is taller.
 - Tags are plain text joined with ` · ` in JetBrains Mono. Do not reintroduce pills on these cards.
-- Member/pet accents come from the first tag via the maps in `MemberCard.astro` and `PetCard.astro`. If you add a category, update the map in the component (and `tags.css` only if the tag also appears on article pages).
+- Member/pet accents come from the first tag via `memberAccent`/`petAccent` in `lib/accents.ts`. If you add a category, update the map there (and `tags.css` only if the tag also appears on article pages).
 - The Pwny tile is the exception: text left, photo right at 38%, stacking photo-above-text on phones. Do not add secondary links to it.
 
 ### 6.5 Page hero
@@ -347,7 +346,7 @@ Primary hierarchy is story, Blog, Training. Do not add a new primary tile withou
 
 ### Listing page (Blog, members, pets)
 
-1. `Layout` + pixel-font preload.
+1. `Layout` with `pixelFont`.
 2. `.page-section > .container`.
 3. `.page-header` with one `h1.page-title` and one `.page-subtitle`.
 4. `.tile-grid` with `--2` for Blog, `--4` for members, `--3` for pets.
@@ -356,7 +355,7 @@ Primary hierarchy is story, Blog, Training. Do not add a new primary tile withou
 
 ### Teaching / deep-dive page
 
-1. `Layout` + pixel-font preload.
+1. `Layout` with `pixelFont`.
 2. `.page-hero` with title, tagline, intro, links, and a 16:9 photo.
 3. `.tile-grid tile-grid--2 tile-grid--prose`.
 4. Two short intro tiles, then wide `span-2` tiles for editions, recognition, or next steps.

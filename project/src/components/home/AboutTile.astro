@@ -1,4 +1,6 @@
 ---
+import { socialLinks, pressLinks } from '../../consts';
+
 /**
  * AboutTile — "README.md" tile with the team's story. Clicking it expands
  * the tile over the logo and reveals two more sections; clicking it again
@@ -30,15 +32,26 @@
         <h3>Where to find us</h3>
         <p>DIBRIS, Università degli Studi di Genova, Via Dodecaneso, Genova.</p>
         <ul class="readme-links">
-          <li><a href="https://github.com/pwnissa" target="_blank" rel="noopener noreferrer">GitHub <span class="arrow" aria-hidden="true">↗</span></a></li>
-          <li><a href="https://ctftime.org/team/386813" target="_blank" rel="noopener noreferrer">CTFtime <span class="arrow" aria-hidden="true">↗</span></a></li>
-          <li><a href="mailto:info@pwnissa.it">info@pwnissa.it</a></li>
+          {socialLinks.map(link => (
+            <li>
+              <a
+                href={link.href}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noopener noreferrer' : undefined}
+              >
+                {link.text}
+                {link.external && <span class="arrow" aria-hidden="true">↗</span>}
+              </a>
+            </li>
+          ))}
         </ul>
         <h4>Pwnissa in the news</h4>
         <ul class="readme-links">
-          <li><a href="https://www.ilsecoloxix.it/genova/news/cybersecurity-corso-universita-kxfgc0v8/" target="_blank" rel="noopener noreferrer">Il Secolo XIX <span class="arrow" aria-hidden="true">↗</span></a></li>
-          <li><a href="https://www.raiplaysound.it/audio/2026/11/Radio2-Caterpillar-del-17112026-ef30fcaa-68d5-47dd-87df-b226a57dd9c8.html?ts=1877" target="_blank" rel="noopener noreferrer">Rai Radio 2 · Caterpillar <span class="arrow" aria-hidden="true">↗</span></a></li>
-          <li><a href="https://life.unige.it/pwnissa-cybercup-2026" target="_blank" rel="noopener noreferrer">UniGe Life <span class="arrow" aria-hidden="true">↗</span></a></li>
+          {pressLinks.map(link => (
+            <li>
+              <a href={link.href} target="_blank" rel="noopener noreferrer">{link.name} <span class="arrow" aria-hidden="true">↗</span></a>
+            </li>
+          ))}
         </ul>
       </section>
     </div>
