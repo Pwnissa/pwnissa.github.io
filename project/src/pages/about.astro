@@ -35,6 +35,7 @@ import Layout from '../layouts/Layout.astro';
 </Layout>
 
 <style>
+  /* Legacy page styles. The redesigned pages use tiles.css instead. */
   .intro-section {
     text-align: center;
     background: var(--bg-secondary);
@@ -70,6 +71,31 @@ import Layout from '../layouts/Layout.astro';
     margin-bottom: 30px;
     color: var(--text-secondary);
     font-size: 0.95rem;
+  }
+
+  .cta-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 24px;
+    background: var(--bg-primary);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+    outline: none;
+    box-shadow: none;
+  }
+
+  .cta-button:hover {
+    border-color: var(--text-secondary);
+    transform: none;
+    box-shadow: none;
   }
 
   @media (max-width: 768px) {
