@@ -106,49 +106,6 @@
   gap: 12px 32px;
 }
 
-/* Row of quick facts */
-.fact-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 0 0 28px;
-  padding: 28px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.fact-strip--3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.fact {
-  display: flex;
-  flex-direction: column-reverse;
-  padding: 0 28px;
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.fact:first-child {
-  padding-left: 0;
-  border-left: 0;
-}
-
-.fact dd {
-  font-family: 'PwnissaLogoFont', monospace;
-  font-size: 1.75rem;
-  font-weight: 400;
-  font-synthesis: none;
-  line-height: 1.2;
-  color: var(--accent-gold);
-  margin: 0 0 8px;
-  white-space: nowrap;
-}
-
-.fact dt {
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-
 /* List of topics inside a tile: name on the left, description on the right */
 .topic-list {
   list-style: none;
@@ -459,17 +416,6 @@
     font-size: 1.5rem;
   }
 
-  .fact-strip,
-  .fact-strip--3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 24px;
-  }
-
-  .fact:nth-child(3) {
-    padding-left: 0;
-    border-left: 0;
-  }
-
   .edition-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
@@ -492,17 +438,6 @@
   .page-hero {
     grid-template-columns: 1fr;
     gap: 24px;
-  }
-
-  /* Long values such as "2022-2026" need the full width */
-  .fact-strip--3 {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 20px;
-  }
-
-  .fact-strip--3 .fact {
-    padding-left: 0;
-    border-left: 0;
   }
 
   .topic-list li {

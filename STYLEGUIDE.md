@@ -1,6 +1,6 @@
 # Pwnissa website styleguide
 
-**Last synced:** 2026-12-08 (Blog naming applied) · **Scope:** the redesigned public UI (home, Blog, members, pets, Teaching) · **App:** `project/`
+**Last synced:** 2026-12-10 (fact strips removed) · **Scope:** the redesigned public UI (home, Blog, members, pets, Teaching) · **App:** `project/`
 
 This is the working reference for feature agents. Code is the source of truth for values: `project/src/styles/global.css` owns tokens, `tiles.css` owns the shared patterns, and `bento.css` owns the homepage grid. This document explains how to use them. If you change a token or a shared pattern, update this file in the same commit.
 
@@ -10,7 +10,7 @@ This is the working reference for feature agents. Code is the source of truth fo
 2. Use the shared tile system. Do not invent new card, button, tag-pill, or page-header styles.
 3. Import `tiles.css` on every redesigned page; the homepage also imports `bento.css`.
 4. Container is 1240px. Grid gaps are 28 / 24 / 20px. Card padding is 36 / 28 / 24px. Radius is 4px.
-5. Inter is for body and UI. JetBrains Mono is for metadata. `PwnissaLogoFont` is only for page titles, tile labels, stats, and fact values.
+5. Inter is for body and UI. JetBrains Mono is for metadata. `PwnissaLogoFont` is only for page titles, tile labels, and stats.
 6. Never use en/em dashes (`–`/`—`) in the pixel font: its en dash is a filled square. Use `-`. Never fake bold.
 7. Accents label things. They do not colour body text. Use `--tile-accent` for tile headings, links, and borders.
 8. Use text links with arrows: `→` internal, `↗` external. Do not add filled or full-width buttons.
@@ -26,7 +26,7 @@ This is the working reference for feature agents. Code is the source of truth fo
 | File | Owns | Use it for |
 | --- | --- | --- |
 | `project/src/styles/global.css` | Tokens, fonts, base resets, `.container`, body/footer flex | Global changes only |
-| `project/src/styles/tiles.css` | Page scaffolding, tile grids, cards, labels, links, covers, photo tiles, page heroes, fact strips, topic/edition lists | Nearly all new UI |
+| `project/src/styles/tiles.css` | Page scaffolding, tile grids, cards, labels, links, covers, photo tiles, page heroes, topic/edition lists | Nearly all new UI |
 | `project/src/styles/bento.css` | Homepage grid areas, breakpoints, README open/close animation | Homepage layout only |
 | `project/src/components/home/*` | The six homepage tiles | Homepage content |
 | `project/src/components/*Card.astro` | `PostCard`, `MemberCard`, `PetCard` | Listing pages |
@@ -56,7 +56,7 @@ Defined in `project/src/styles/global.css`:
 | `--text-primary` | `#ffffff` | Headings, names, strong text |
 | `--text-secondary` | `#cccccc` | Body, metadata |
 | `--accent-blue` | `#080C59` | Tag/data colour only; **never text** |
-| `--accent-gold` | `#D9AD29` | Page titles, facts, Pwny accent, visited links |
+| `--accent-gold` | `#D9AD29` | Page titles, Pwny accent, visited links |
 | `--accent-green` | `#82BF45` | Blog and Training labels |
 | `--accent-teal` | `#21A698` | Default accent, links, story/team labels |
 | `--accent-orange` | `#F28A2E` | Crypto / fish data colour |
@@ -81,7 +81,6 @@ Do not add a colour token for a one-off. Use an existing accent, or a data colou
 | Post title | Inter | 1.3rem / 1.3 | 600 | primary |
 | Member/pet name | Inter | 1.25rem / 1.3 | 600 | primary |
 | Metadata | JetBrains Mono | .8rem | 400 | secondary |
-| Fact value | PwnissaLogoFont | 1.75rem | 400 | gold |
 | Big stat | PwnissaLogoFont | 3.5rem | 400 | accent |
 | Edition label (`h3`) | JetBrains Mono | .9rem | 500 | primary |
 
@@ -105,7 +104,7 @@ Radius: 4px on cards and media. Hairlines: 1px, white at 8–10%. Never use a sh
 ### PwnissaLogoFont
 
 - It is a wide display font, roughly 0.85em per character. Short labels only; long words can overflow even at 1.25rem.
-- Use it for the page title, tile label, fact value, and large stat. Nothing else.
+- Use it for the page title, tile label, and large stat. Nothing else.
 - Always set `font-weight: 400` and `font-synthesis: none`. The font has no real bold; synthetic bold smears it.
 - Use a plain hyphen for ranges: `2022-2026`, `16-24`. Do not use `–` or `—`.
 - Do not uppercase it with CSS. Set the text as written.
@@ -313,27 +312,7 @@ Primary hierarchy is story, Blog, Training. Do not add a new primary tile withou
 - The photo is 16:9 with a hairline border. Use an optimised WebP and set `fetchpriority="high"` for the page's main image.
 - Keep the intro to one or two short paragraphs and at most two links. Long-form detail belongs in the tiles below.
 
-### 6.6 Fact strip
-
-```astro
-<dl class="fact-strip">
-  <div class="fact">
-    <dt>Challenges on the platform</dt>
-    <dd>80+</dd>
-  </div>
-  <div class="fact">
-    <dt>Lessons, taught in Italian</dt>
-    <dd>11</dd>
-  </div>
-</dl>
-```
-
-- Use `<dl>` with the label first in the DOM and the value second. CSS reverses them visually so the value reads first.
-- Default is four columns; add `fact-strip--3` for three. Both become two columns at ≤992. `--3` becomes one column at ≤768 so long values such as `2022-2026` fit.
-- Values are pixel-font, gold, and `white-space: nowrap`. Keep them short (about 10 characters or fewer). Never use an en dash.
-- Keep labels short; they are body text, not headings.
-
-### 6.7 Topic list and edition columns
+### 6.6 Topic list and edition columns
 
 ```astro
 <ul class="topic-list">
@@ -355,7 +334,7 @@ Primary hierarchy is story, Blog, Training. Do not add a new primary tile withou
 - `.topic-name` uses the pixel font at 1.25rem (1rem on phones) in the tile accent.
 - `.edition-grid` is three equal columns inside a `span-2` tile, 28px gap. It becomes one column at ≤992. Each edition has a JetBrains Mono `h3`, a short paragraph, and optionally one `.tile-link`.
 
-### 6.8 Listing cards
+### 6.7 Listing cards
 
 - `PostCard`: tile with optional cover; local posts use green, external posts teal. Meta is date, author, tags. Title is Inter 1.3rem/600 and links to the post. External posts get `↗` and an `.sr-only` "External post".
 - `MemberCard`: square photo, nickname, optional real name, plain-text tags, small `↗` link if the member has a valid `http` link.
@@ -377,10 +356,9 @@ Primary hierarchy is story, Blog, Training. Do not add a new primary tile withou
 
 1. `Layout` + pixel-font preload.
 2. `.page-hero` with title, tagline, intro, links, and a 16:9 photo.
-3. `.fact-strip` with 3–4 short facts.
-4. `.tile-grid tile-grid--2 tile-grid--prose`.
-5. Two short intro tiles, then wide `span-2` tiles for editions, recognition, or next steps.
-6. One clear exit at the end; do not repeat the hero links in every tile.
+3. `.tile-grid tile-grid--2 tile-grid--prose`.
+4. Two short intro tiles, then wide `span-2` tiles for editions, recognition, or next steps.
+5. One clear exit at the end; do not repeat the hero links in every tile.
 
 ### New homepage tile
 
