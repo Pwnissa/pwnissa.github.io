@@ -443,13 +443,21 @@
   border-radius: 2px;
 }
 
-/* The thumbnail is a fixed box, so a wide cover does not collapse into a sliver */
+/* The thumbnail keeps the cover's real shape (ratio band, clamped between
+   64 and 128px) and carries the tile chrome, so a wide banner is never cut
+   into a strange format. */
 .post-index-thumb {
   grid-area: thumb;
-  width: 120px;
-  aspect-ratio: 4 / 3;
+  width: 168px;
+  align-self: center;
+  aspect-ratio: var(--thumb-ratio, 4 / 3);
+  min-height: 64px;
+  max-height: 128px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 4px;
+  background: rgba(255, 255, 255, 0.025);
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .post-index-thumb img {
@@ -586,7 +594,7 @@
   }
 
   .post-index-row {
-    grid-template-columns: minmax(0, 1fr) 88px;
+    grid-template-columns: minmax(0, 1fr) 96px;
     grid-template-areas:
       "body thumb"
       "date thumb";
@@ -596,8 +604,9 @@
   }
 
   .post-index-thumb {
-    width: 88px;
-    align-self: start;
+    width: 96px;
+    min-height: 44px;
+    max-height: 88px;
   }
 
   /* The lead stacks with its cover on top, like the Pwny tile on phones */

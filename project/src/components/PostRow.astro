@@ -32,8 +32,8 @@ const meta = [post.frontmatter.author, ...(post.frontmatter.tags ?? [])].join(' 
     {meta && <p class="post-tags">{meta}</p>}
   </div>
   {cover && (
-    <div class="post-index-thumb" aria-hidden="true">
-      <Image src={cover} width={240} alt="" loading="lazy" decoding="async" />
+    <div class="post-index-thumb" style={`--thumb-ratio: ${cover.width} / ${cover.height};`} aria-hidden="true">
+      <Image src={cover} width={336} alt="" loading="lazy" decoding="async" />
     </div>
   )}
 </li>
