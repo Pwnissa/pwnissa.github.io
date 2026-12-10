@@ -71,7 +71,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 28px;
-  align-items: center;
+  /* Top-aligned so the gold page title sits at the same height on every
+     hero page, whatever the text length or photo height. */
+  align-items: start;
   margin-bottom: 28px;
 }
 

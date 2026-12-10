@@ -312,7 +312,7 @@ Primary hierarchy is story, Blog, Training. Do not add a new primary tile withou
 </header>
 ```
 
-- Two equal columns, vertically centred, 28px gap. Stacks at ≤768.
+- Two equal columns, top-aligned so the gold page title sits at the same height on every hero page; 28px gap. Stacks at ≤768.
 - The photo is 16:9 with a hairline border. Use an optimised WebP and set `fetchpriority="high"` for the page's main image.
 - Keep the intro to one or two short paragraphs and at most two links. Long-form detail belongs in the tiles below.
 
