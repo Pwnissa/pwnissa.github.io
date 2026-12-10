@@ -1,0 +1,42 @@
+---
+/**
+ * PostLead — The newest post on the Blog page, as one wide quiet tile:
+ * text on the left, cover on the right (Pwny-tile layout). Posts without
+ * a cover render the text side alone.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Post } from '../lib/posts';
+import { formatDate } from '../lib/dates';
+
+interface Props {
+  post: Post;
+  cover?: ImageMetadata;
+}
+
+const { post, cover } = Astro.props;
+const linkAttrs = post.isLocal ? {} : { target: '_blank', rel: 'noopener noreferrer' };
+const tags = post.frontmatter.tags ?? [];
+---
+
+<article class:list={['info-card', 'post-lead', post.isLocal ? 'accent-green' : 'accent-teal']}>
+  <div class="card-content">
+    <h2 class="post-title">
+      <a class="post-title-link" href={post.url} {...linkAttrs}>
+        {post.frontmatter.title}
+        {!post.isLocal && <span class="external-icon"><span class="sr-only">External post</span>↗</span>}
+      </a>
+    </h2>
+    <div class="post-meta">
+      <span>{formatDate(post.frontmatter.date)}</span>
+      <span>{post.frontmatter.author}</span>
+      {!post.isLocal && <span>external</span>}
+    </div>
+    {tags.length > 0 && <p class="post-tags">{tags.join(' · ')}</p>}
+  </div>
+  {cover && (
+    <div class="tile-photo post-lead-photo" aria-hidden="true">
+      <Image src={cover} width={1200} alt="" loading="lazy" decoding="async" />
+    </div>
+  )}
+</article>

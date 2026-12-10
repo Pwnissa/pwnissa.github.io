@@ -1,0 +1,39 @@
+---
+/**
+ * PostRow — One post in the Blog index: date column on the left, title and
+ * author · tags in the middle, and a small cover thumbnail on the right when
+ * the post has one. The row sizes to its own content, so posts never
+ * stretch to match a taller neighbour.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Post } from '../lib/posts';
+import { formatDate } from '../lib/dates';
+
+interface Props {
+  post: Post;
+  cover?: ImageMetadata;
+}
+
+const { post, cover } = Astro.props;
+const linkAttrs = post.isLocal ? {} : { target: '_blank', rel: 'noopener noreferrer' };
+const meta = [post.frontmatter.author, ...(post.frontmatter.tags ?? [])].join(' · ');
+---
+
+<li class:list={['post-index-row', post.isLocal ? 'is-local' : 'is-external']}>
+  <p class="post-index-date">{formatDate(post.frontmatter.date)}</p>
+  <div class="post-index-body">
+    <h2 class="post-index-title">
+      <a class="post-title-link" href={post.url} {...linkAttrs}>
+        {post.frontmatter.title}
+        {!post.isLocal && <span class="external-icon"><span class="sr-only">External post</span>↗</span>}
+      </a>
+    </h2>
+    {meta && <p class="post-tags">{meta}</p>}
+  </div>
+  {cover && (
+    <div class="post-index-thumb" aria-hidden="true">
+      <Image src={cover} width={240} alt="" loading="lazy" decoding="async" />
+    </div>
+  )}
+</li>

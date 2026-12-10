@@ -29,7 +29,7 @@ This is the working reference for feature agents. Code is the source of truth fo
 | `project/src/styles/tiles.css` | Page scaffolding, tile grids, cards, labels, links, covers, photo tiles, page heroes, topic/edition lists | Nearly all new UI |
 | `project/src/styles/bento.css` | Homepage grid areas, breakpoints, README open/close animation | Homepage layout only |
 | `project/src/components/home/*` | The six homepage tiles | Homepage content |
-| `project/src/components/*Card.astro` | `PostCard`, `MemberCard`, `PetCard` | Listing pages |
+| `project/src/components/` | `PostLead`, `PostRow`, `MemberCard`, `PetCard` | Blog listing, members, pets |
 | `project/src/consts.ts` | Nav links, social and press links, OG page list | Navbar, Footer, README tile, `/og` images |
 | `project/src/data/*.ts` | `members`, `pets`, `feeds` (+ derived `players`) | Members, pets, and Blog aggregation data |
 | `project/src/lib/*` | `posts` (Post types, `getSortedPosts`), `covers`, `rss-fetcher`, `dates` (`formatDate`, `toDateKey`), `accents` (tag-to-accent maps) | Blog data, shared helpers |
@@ -179,7 +179,7 @@ Adjust relative imports to the page depth. Pass `pixelFont` to `Layout` on every
 | `.tile-grid--4` | 4 columns | 3 columns | 2 columns |
 | `.tile-grid--prose` | inherits | 1 column | 1 column |
 
-Use `--2` for Blog and Teaching. Use `--4` for members and `--3` for pets. Add `tile-grid--prose` to a two-column Teaching grid so it becomes a single readable column at tablet width. `.span-2` makes a card span the full row.
+Use `--2` for Teaching. Use `--4` for members and `--3` for pets. Add `tile-grid--prose` to a two-column Teaching grid so it becomes a single readable column at tablet width. `.span-2` makes a card span the full row.
 
 ### Homepage bento
 
@@ -338,12 +338,12 @@ Primary hierarchy is story, Blog, Training. Do not add a new primary tile withou
 - `.topic-name` uses the pixel font at 1.25rem (1rem on phones) in the tile accent.
 - `.edition-grid` is three equal columns inside a `span-2` tile, 28px gap. It becomes one column at ≤992. Each edition has a JetBrains Mono `h3`, a short paragraph, and optionally one `.tile-link`.
 
-### 6.7 Listing cards
+### 6.7 Listing cards and the Blog index
 
-- `PostCard`: tile with optional cover; local posts use green, external posts teal. Meta is date, author, tags. Title is Inter 1.3rem/600 and links to the post. External posts get `↗` and an `.sr-only` "External post".
+- The Blog listing is a lead plus index rows, not a card grid. The newest post opens the page as `PostLead`: one wide quiet tile, text left and cover right at 38% (16:9 minimum, Pwny-tile layout; stacks photo-on-top on phones). Every other post is a `PostRow`: a hairline row with a JetBrains Mono date column (132px, full-width under the title on phones), the title, `author · tags`, and a 120px 4:3 thumbnail when the post has a cover. Rows size to themselves, so posts never stretch to match a taller neighbour. Local posts are green, external teal; external titles keep `↗` and an `.sr-only` "External post".
 - `MemberCard`: square photo, nickname, optional real name, plain-text tags, small `↗` link if the member has a valid `http` link.
 - `PetCard`: square photo, name, optional description, plain-text tags.
-- All three are `.info-card` and must not grow their own card chrome.
+- All are `.info-card` or `post-index-row` and must not grow their own card chrome.
 
 ## 7. Page recipes
 
@@ -352,7 +352,7 @@ Primary hierarchy is story, Blog, Training. Do not add a new primary tile withou
 1. `Layout` with `pixelFont`.
 2. `.page-section > .container`.
 3. `.page-header` with one `h1.page-title` and one `.page-subtitle`.
-4. `.tile-grid` with `--2` for Blog, `--4` for members, `--3` for pets.
+4. Blog renders `PostLead` + `post-index` rows; members and pets use `.tile-grid` with `--4` and `--3`.
 5. Render the shared card component per item.
 6. Optional full-width callout as a `span-2` tile (the pets link on the members page).
 
@@ -419,6 +419,7 @@ Primary hierarchy is story, Blog, Training. Do not add a new primary tile withou
 | Use `--tile-accent` for labels/links | Colour body text with an accent |
 | Use `.tile-link` + arrow | Add a filled or full-width button |
 | Use `--cover-ratio` + `object-fit: cover` | Use `contain` or a fixed cover height |
+| Let each Blog index row size to itself | Force Blog posts into equal-height grid rows |
 | Use a plain hyphen in the pixel font | Use `–` or `—` in a pixel-font label |
 | Use 80+ challenges | Use "70+" or "70 original challenges" |
 | Call the section Blog | Call every post a writeup |
@@ -432,7 +433,7 @@ Primary hierarchy is story, Blog, Training. Do not add a new primary tile withou
 | Area | Status |
 | --- | --- |
 | `/` | Redesigned |
-| `/blog` | Redesigned listing |
+| `/blog` | Redesigned index (lead + rows) |
 | `/members` | Redesigned |
 | `/our-pets` | Redesigned |
 | `/training/pwnissa-academy` | Redesigned |

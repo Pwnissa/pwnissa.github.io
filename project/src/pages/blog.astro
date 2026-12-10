@@ -1,11 +1,13 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import PostCard from '../components/PostCard.astro';
+import PostLead from '../components/PostLead.astro';
+import PostRow from '../components/PostRow.astro';
 import { getSortedPosts } from '../lib/posts';
 import { getCover } from '../lib/covers';
 import '../styles/tiles.css';
 
 const sortedPosts = await getSortedPosts();
+const [lead, ...rest] = sortedPosts;
 ---
 
 <Layout title="Blog | Pwnissa" pixelFont>
@@ -14,14 +16,18 @@ const sortedPosts = await getSortedPosts();
     <div class="container">
       <header class="page-header">
         <h1 class="page-title">Blog</h1>
-        <p class="page-subtitle">Check out our technical analyses, writeups and cybersecurity guides</p>
+        <p class="page-subtitle">Writeups, tools, and analyses from the team</p>
       </header>
 
-      <div class="tile-grid tile-grid--2">
-        {sortedPosts.map(post => (
-          <PostCard post={post} cover={getCover(post)} />
-        ))}
-      </div>
+      {lead && <PostLead post={lead} cover={getCover(lead)} />}
+
+      {rest.length > 0 && (
+        <ul class="post-index">
+          {rest.map(post => (
+            <PostRow post={post} cover={getCover(post)} />
+          ))}
+        </ul>
+      )}
     </div>
   </div>
 </Layout>

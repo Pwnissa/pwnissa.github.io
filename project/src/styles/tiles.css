@@ -325,6 +325,138 @@
 }
 
 /* Photo tiles: image on top, caption bar underneath */
+/* Blog index: one quiet lead, then archive rows that size to themselves,
+   so a post never stretches to match a taller neighbour. */
+.post-lead {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.post-lead .card-content {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+/* The cover fills the right side of the lead, like the Pwny tile's photo.
+   The 16:9 minimum keeps the crop gentle and gives the lead presence. */
+.post-lead .tile-photo {
+  flex: 0 0 38%;
+  aspect-ratio: 16 / 9;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.post-lead .post-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-primary);
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.post-lead .post-title-link {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.post-lead .post-title-link:hover {
+  color: var(--tile-accent);
+}
+
+.post-lead .post-meta {
+  margin-bottom: 12px;
+}
+
+/* Post tags, shared by the lead and the index rows */
+.post-tags {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.post-index {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+}
+
+.post-index-row {
+  --tile-accent: var(--accent-green);
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) auto;
+  grid-template-areas: "date body thumb";
+  column-gap: 24px;
+  align-items: start;
+  padding: 24px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.post-index-row.is-external {
+  --tile-accent: var(--accent-teal);
+}
+
+.post-index-date {
+  grid-area: date;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.post-index-body {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.post-index-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.post-index-row .post-title-link {
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.post-index-row .post-title-link:hover {
+  color: var(--tile-accent);
+}
+
+.post-index-row .post-title-link:focus-visible {
+  outline: 2px solid var(--tile-accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* The thumbnail is a fixed box, so a wide cover does not collapse into a sliver */
+.post-index-thumb {
+  grid-area: thumb;
+  width: 120px;
+  aspect-ratio: 4 / 3;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.post-index-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .tile-photo {
   position: relative;
   flex: 1;
@@ -443,6 +575,39 @@
   .topic-list li {
     grid-template-columns: 104px minmax(0, 1fr);
     gap: 12px;
+  }
+
+  /* The blog index narrows: the date moves under the title and the
+     thumbnail shrinks beside both */
+  .post-index {
+    margin-top: 20px;
+  }
+
+  .post-index-row {
+    grid-template-columns: minmax(0, 1fr) 88px;
+    grid-template-areas:
+      "body thumb"
+      "date thumb";
+    column-gap: 16px;
+    row-gap: 6px;
+    padding: 20px 0;
+  }
+
+  .post-index-thumb {
+    width: 88px;
+    align-self: start;
+  }
+
+  /* The lead stacks with its cover on top, like the Pwny tile on phones */
+  .post-lead {
+    flex-direction: column-reverse;
+  }
+
+  .post-lead .tile-photo {
+    flex: none;
+    aspect-ratio: 16 / 9;
+    border-left: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
 
   .topic-name {
