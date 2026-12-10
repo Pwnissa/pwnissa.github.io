@@ -49,3 +49,24 @@ export const pressLinks: PressLink[] = [
   { name: 'Rai Radio 2 · Caterpillar', href: 'https://www.raiplaysound.it/audio/2026/11/Radio2-Caterpillar-del-17112026-ef30fcaa-68d5-47dd-87df-b226a57dd9c8.html?ts=1877' },
   { name: 'UniGe Life', href: 'https://life.unige.it/pwnissa-cybercup-2026' },
 ];
+
+/**
+ * Pages that get a generated OG image at /og/<route>.png. Local blog posts
+ * are added automatically. Add a route here when you add a page, or its
+ * og:image tag will point at a file that does not exist.
+ */
+export interface OgPage {
+  route: string;
+  title: string;
+  description: string;
+}
+
+export const ogPages: OgPage[] = [
+  { route: 'index', title: 'Pwnissa', description: 'CTF Team' },
+  { route: 'about', title: 'About Us', description: 'CTF Team' },
+  { route: 'members', title: 'The Team', description: 'CTF Team' },
+  { route: 'our-pets', title: 'Our Pets', description: 'CTF Team' },
+  { route: 'blog', title: 'Blog', description: 'CTF Team' },
+  { route: 'training/pwnissa-academy', title: 'Pwnissa Academy', description: 'CTF Team' },
+  { route: 'training/cyberchallenge', title: 'CyberChallenge.IT', description: 'CTF Team' },
+];

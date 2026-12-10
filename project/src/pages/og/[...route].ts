@@ -1,28 +1,23 @@
 import { OGImageRoute } from 'astro-og-canvas';
 import { getSortedPosts } from '../../lib/posts';
+import { ogPages } from '../../consts';
 
-// Ottieni i post locali
-const sortedPosts = await getSortedPosts();
+interface OgPageData {
+  title: string;
+  description: string;
+}
 
-// Mappa delle pagine statiche
-const pages: Record<string, any> = {
-  'index': { title: 'Pwnissa', description: 'CTF Team' },
-  'about': { title: 'About Us', description: 'CTF Team' },
-  'members': { title: 'The Team', description: 'CTF Team' },
-  'our-pets': { title: 'Our Pets', description: 'CTF Team' },
-  'blog': { title: 'Blog', description: 'CTF Team' }
-};
+// Static pages, from the shared list in consts.ts
+const pages: Record<string, OgPageData> = Object.fromEntries(
+  ogPages.map((page) => [page.route, { title: page.title, description: page.description }])
+);
 
-// Aggiungi i post del blog (solo quelli locali) alla mappa
-for (const post of sortedPosts) {
-  if (post.isLocal) {
-    // Rimuove slash iniziale/finale per uniformare la route
-    const cleanPath = post.url.replace(/^\/|\/$/g, '');
-    pages[cleanPath] = {
-      title: post.frontmatter.title,
-      description: 'CTF Team'
-    };
-  }
+// Every local blog post gets its own image, keyed by its route
+const posts = await getSortedPosts();
+for (const post of posts) {
+  if (!post.isLocal) continue;
+  const cleanPath = post.url.replace(/^\/|\/$/g, '');
+  pages[cleanPath] = { title: post.frontmatter.title, description: 'CTF Team' };
 }
 
 export const { getStaticPaths, GET } = await OGImageRoute({

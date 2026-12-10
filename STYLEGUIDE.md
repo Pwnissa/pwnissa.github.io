@@ -30,6 +30,7 @@ This is the working reference for feature agents. Code is the source of truth fo
 | `project/src/styles/bento.css` | Homepage grid areas, breakpoints, README open/close animation | Homepage layout only |
 | `project/src/components/home/*` | The six homepage tiles | Homepage content |
 | `project/src/components/*Card.astro` | `PostCard`, `MemberCard`, `PetCard` | Listing pages |
+| `project/src/consts.ts` | Nav links, social and press links, OG page list | Navbar, Footer, README tile, `/og` images |
 | `project/src/data/*.ts` | `members`, `pets`, `feeds` (+ derived `players`) | Members, pets, and Blog aggregation data |
 | `project/src/lib/*` | `posts` (Post types, `getSortedPosts`), `covers`, `rss-fetcher`, `dates` (`formatDate`, `toDateKey`), `accents` (tag-to-accent maps) | Blog data, shared helpers |
 | `project/src/layouts/Layout.astro` | Navbar, footer, head, global styles | Every page |

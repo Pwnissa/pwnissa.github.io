@@ -6,6 +6,11 @@ interface Props {
 }
 
 const { autoHide = false } = Astro.props;
+
+// External links open in a new tab; the site's convention is to always pair
+// target="_blank" with rel="noopener noreferrer".
+const externalAttrs = (href: string) =>
+  href.startsWith('http') ? { target: '_blank' as const, rel: 'noopener noreferrer' } : {};
 ---
 
 <nav id="navbar" class="navbar" data-autohide={autoHide ? "true" : "false"}>
@@ -26,12 +31,12 @@ const { autoHide = false } = Astro.props;
               </button>
               <div class="dropdown-menu">
                 {link.subLinks.map(subLink => (
-                  <a href={subLink.href} class="dropdown-link" target={subLink.href.startsWith('http') ? '_blank' : '_self'}>{subLink.name}</a>
+                  <a href={subLink.href} class="dropdown-link" {...externalAttrs(subLink.href)}>{subLink.name}</a>
                 ))}
               </div>
             </div>
           ) : (
-            <a href={link.href} class="navbar-link" target={link.href.startsWith('http') ? '_blank' : '_self'}>{link.name}</a>
+            <a href={link.href} class="navbar-link" {...externalAttrs(link.href)}>{link.name}</a>
           )
         ))}
       </div>
