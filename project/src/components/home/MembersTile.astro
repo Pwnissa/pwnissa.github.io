@@ -4,18 +4,12 @@
  * with a link to the members page. Every few seconds one photo is
  * swapped for another member's photo.
  */
-import { members } from '../../config';
-
-export interface Props {
-  memberCount: number;
-}
-
-const { memberCount } = Astro.props;
+import { members, players } from '../../data/members';
 
 // Members whose photo is hosted on the site (Pwny has its own tile).
 const roster = members
-  .filter(member => member.photo.startsWith('/immagini_membri/') && member.nickname !== 'Pwny')
-  .map(member => ({ nickname: member.nickname, photo: member.photo }));
+  .filter((member) => !member.role && member.photo.startsWith('/immagini_membri/'))
+  .map((member) => ({ nickname: member.nickname, photo: member.photo }));
 
 const faces = roster.slice(0, 6);
 ---
@@ -29,7 +23,7 @@ const faces = roster.slice(0, 6);
   <div class="tile-caption">
     <h2>The team</h2>
     <div class="tile-caption-row">
-      <p><strong>{memberCount}</strong> players</p>
+      <p><strong>{players.length}</strong> players</p>
       <a href="/members" class="tile-link">Meet the roster <span class="arrow" aria-hidden="true">→</span></a>
     </div>
   </div>
@@ -60,7 +54,7 @@ const faces = roster.slice(0, 6);
   const tile = document.getElementById('team-tile');
 
   if (tile) {
-    const faces = Array.from(tile.querySelectorAll('.faces img'));
+    const faces = Array.from(tile.querySelectorAll<HTMLImageElement>('.faces img'));
     const photos: string[] = JSON.parse(tile.dataset.photos ?? '[]');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 

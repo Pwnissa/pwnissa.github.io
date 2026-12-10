@@ -26,9 +26,8 @@ for (const post of sortedPosts) {
 }
 
 export const { getStaticPaths, GET } = await OGImageRoute({
-  param: 'route',
   pages: pages,
-  getImageOptions: (path, page) => ({
+  getImageOptions: () => ({
     title: ' ',
     description: ' ',
     bgImage: {

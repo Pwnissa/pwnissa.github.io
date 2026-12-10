@@ -8,6 +8,7 @@ The Astro site lives in `project/`. Read `STYLEGUIDE.md` before any UI work; it 
 cd project
 npm run dev      # local dev server
 npm run build    # must pass before finishing
+npm run check    # type check (astro check); must pass before finishing
 ```
 
 ## Non-negotiables

@@ -30,6 +30,8 @@ This is the working reference for feature agents. Code is the source of truth fo
 | `project/src/styles/bento.css` | Homepage grid areas, breakpoints, README open/close animation | Homepage layout only |
 | `project/src/components/home/*` | The six homepage tiles | Homepage content |
 | `project/src/components/*Card.astro` | `PostCard`, `MemberCard`, `PetCard` | Listing pages |
+| `project/src/data/*.ts` | `members`, `pets`, `feeds` (+ derived `players`) | Members, pets, and Blog aggregation data |
+| `project/src/lib/posts.ts` | `Post`/`LocalPost`/`ExternalPost` types, `getSortedPosts` | Blog listing, homepage, OG images |
 | `project/src/layouts/Layout.astro` | Navbar, footer, head, global styles | Every page |
 
 **Out of scope.** `/about`, the article body (`blog.css`), `Callout.astro`, `tags.css`, `.cta-button`, `.intro-section`, `.section`, and `.section-content` are legacy. Do not use or extend them for new work. If you touch a legacy page, port it to the page shell and tile components instead of copying old styles.
@@ -441,6 +443,7 @@ When touching a legacy page, port it to the page shell and tiles. Do not copy `.
 
 ## 13. Definition of done
 
+- `cd project && npm run check` passes (types, via `astro check`).
 - `cd project && npm run build` passes.
 - Check the changed page at 1440×900, 820×1180, and 390×844.
 - No horizontal page scroll. No element wider than its box (ignoring intentional `overflow: hidden`).

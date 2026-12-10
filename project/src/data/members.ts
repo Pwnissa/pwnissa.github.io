@@ -1,25 +1,4 @@
-// Member blog RSS feed URLs for aggregation
-// Posts with tag "pwnissa" will be included on the main blog
-// to make this work a <meta title:pwnissa content:true> tag must be present in the
-// head of the blogpost. also a rss feed must be present from which the blog can query.
-// Only at deploy time the script checks the blogs, in the future this should be changed
-// to a separate github action but i am too lazy.
-export interface MemberFeed {
-  nickname: string;
-  rssFeed: string;
-}
-
-export const memberBlogFeeds: MemberFeed[] = [
-  {
-    nickname: "Ub1k",
-    rssFeed: "https://blog.davidherm.es/rss.xml",
-  },
-  // Add more members with RSS feeds here
-  {
-    nickname: "StealthGuy",
-    rssFeed: "https://stealthguy.net/rss.xml",
-  },
-];
+// The team roster. Each entry becomes a card on /members.
 
 export interface Member {
   nickname: string;
@@ -27,6 +6,13 @@ export interface Member {
   photo: string;
   link?: string;
   tags: string[];
+  /**
+   * Entries with a role are not part of the player count and are left out of
+   * the homepage photo mosaic, but they are still listed on /members.
+   * 'mascot' is Pwny (it has its own homepage tile); 'guest' marks a joke
+   * entry. Real players simply omit this field.
+   */
+  role?: "mascot" | "guest";
 }
 
 export const members: Member[] = [
@@ -97,7 +83,6 @@ export const members: Member[] = [
     nickname: "MondoQuadretti",
     name: "Laura Bossi",
     photo: "/immagini_membri/laura_bossi.jpg",
-    link: "",
     tags: ["crypto"],
   },
   {
@@ -111,7 +96,6 @@ export const members: Member[] = [
     nickname: "Sasha",
     name: "Sasha",
     photo: "/immagini_membri/sasha.jpg",
-    link: "",
     tags: ["web", "proxy funziona"],
   },
   {
@@ -153,15 +137,13 @@ export const members: Member[] = [
     nickname: "gerert",
     name: "Giovanni B. Aragone",
     photo: "/immagini_membri/giovanni_aragone.jpg",
-    link: "",
     tags: ["misc", "web"],
   },
   {
     nickname: "Tom1380",
     name: "Tommaso Thea Cioni",
     photo: "https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop",
-    link: "",
-    tags: ["pwn"]
+    tags: ["pwn"],
   },
   {
     nickname: "marco",
@@ -175,7 +157,7 @@ export const members: Member[] = [
     name: "[REDACTED]",
     photo:
       "https://static.wikia.nocookie.net/spongebob/images/f/fc/SpongeBob_SquarePants_Theme_Song_%281998%29_01.png",
-    link: "",
+    role: "guest",
     tags: ["pwn"],
   },
   {
@@ -183,70 +165,10 @@ export const members: Member[] = [
     name: "Pwny the Horse",
     photo: "/immagini_membri/pwny.jpg",
     link: "https://github.com/WAPEETY/ASCII-horses",
+    role: "mascot",
     tags: ["pwn", "gambling"],
   },
 ];
 
-export interface Pet {
-  name: string;
-  photo: string;
-  tags: string[];
-}
-
-export const pets: Pet[] = [
-  {
-    name: "Lupina",
-    info: "In loving memory of Lupina, forever in my heart.",
-    photo: "/img-pets/crop_lupina.jpeg", // Make sure to have these image paths
-    tags: ["dog"],
-  },
-  {
-    name: "Tofu",
-    info: "Cat",
-    photo: "/img-pets/tofu.jpg",
-    tags: ["cat"],
-  },
-
-  {
-    name: "Benny",
-    info: "A leopard gecko that loves to hang upside down in its free time",
-    photo: "/img-pets/benny.jpg",
-    tags: ["reptile", "exotic"],
-  },
-  {
-    name: "Giorgia",
-    info: "She's blonde",
-    photo: "/img-pets/giorgia.jpg",
-    tags: ["reptile", "exotic"],
-  },
-  {
-    name: "Muammy",
-    info: "He likes to hide in his cave all day long",
-    photo: "/img-pets/muammy.jpg",
-    tags: ["reptile", "exotic"],
-  },
-  {
-    name: "Macchia",
-    info: "Why does he sit like that? Nobody knows",
-    photo: "/img-pets/macchia.jpg",
-    tags: ["cat"],
-  },
-  {
-    name: "Malinka",
-    info: "",
-    photo: "/img-pets/malinka.jpg",
-    tags: ["cat"],
-  },
-  {
-    name: "Alicia",
-    info: "Gargantuan, majestic and super intelligent.",
-    photo: "/img-pets/alicia.jpg",
-    tags: ["cat"],
-  },
-  {
-    name: "Roberto",
-    info: "",
-    photo: "/img-pets/roberto.jpg",
-    tags: ["wild boar"],
-  },
-];
+/** The real players: everyone on the roster without a special role. */
+export const players: Member[] = members.filter((member) => !member.role);

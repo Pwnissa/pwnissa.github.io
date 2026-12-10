@@ -2,7 +2,6 @@
 import Layout from "../layouts/Layout.astro";
 import { getSortedPosts } from '../lib/posts';
 import { getCover } from '../lib/covers';
-import { members } from '../config';
 import '../styles/tiles.css';
 import '../styles/bento.css';
 
@@ -32,7 +31,7 @@ const latestPosts = sortedPosts.filter(post => post !== featuredPost).slice(0, f
         <AboutTile />
         <BlogTile featured={featured} posts={latestPosts} />
         <TrainingTile />
-        <MembersTile memberCount={members.length - 2} />
+        <MembersTile />
         <PwnyTile />
       </div>
     </main>

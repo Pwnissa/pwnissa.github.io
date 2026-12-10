@@ -1,19 +1,25 @@
-// Fetch and parse RSS feeds at build time
-// Filters for posts tagged with "pwnissa"
+// Fetch and parse RSS feeds at build time.
+// Only posts tagged with "pwnissa" (in the feed item or via a
+// <meta name="pwnissa" content="true"> tag on the post page) are listed.
 
-interface MemberPost {
+import type { MemberFeed } from '../data/feeds';
+
+export interface MemberPost {
   title: string;
   link: string;
   pubDate: Date;
   author: string;
   description: string;
-  source: string;
-  sourceName: string;
   tags: string[];
-  isMemberPost: boolean;
 }
 
-async function fetchRSSFeed(url: string, memberName: string): Promise<MemberPost[]> {
+/** A parsed feed item before we know whether it belongs on the blog. */
+interface UnverifiedPost extends MemberPost {
+  /** True when the item still needs the meta-tag check on the post page. */
+  needsMetaCheck: boolean;
+}
+
+async function fetchRSSFeed(url: string, memberName: string): Promise<UnverifiedPost[]> {
   try {
     const response = await fetch(url);
     if (!response.ok) {
@@ -22,7 +28,7 @@ async function fetchRSSFeed(url: string, memberName: string): Promise<MemberPost
     }
 
     const text = await response.text();
-    return parseRSSFeed(text, memberName, url);
+    return parseRSSFeed(text, memberName);
   } catch (error) {
     console.warn(`Error fetching RSS feed for ${memberName}:`, error);
     return [];
@@ -33,7 +39,7 @@ async function checkPostForPwnissaMeta(postUrl: string): Promise<boolean> {
   try {
     const response = await fetch(postUrl);
     if (!response.ok) return false;
-    
+
     const html = await response.text();
     // Check for meta tag: <meta name="pwnissa" content="true">
     return /<meta\s+name=["']pwnissa["']\s+content=["']true["']/i.test(html);
@@ -42,8 +48,8 @@ async function checkPostForPwnissaMeta(postUrl: string): Promise<boolean> {
   }
 }
 
-function parseRSSFeed(xml: string, memberName: string, feedUrl: string): MemberPost[] {
-  const posts: MemberPost[] = [];
+function parseRSSFeed(xml: string, memberName: string): UnverifiedPost[] {
+  const posts: UnverifiedPost[] = [];
 
   try {
     // Simple regex-based XML parsing for RSS feeds
@@ -75,20 +81,15 @@ function parseRSSFeed(xml: string, memberName: string, feedUrl: string): MemberP
         title.toLowerCase().includes('[pwnissa]') ||
         description.toLowerCase().includes('pwnissa');
 
-      // Store post with flag indicating whether to check HTML later
       posts.push({
         title,
         link,
         pubDate: new Date(pubDate),
         author: memberName,
         description: description.substring(0, 200) + (description.length > 200 ? '...' : ''),
-        source: feedUrl,
-        sourceName: memberName,
         tags: categories.filter((cat) => cat !== 'pwnissa'),
-        isMemberPost: true,
-        _hasRSSTag: hasRSSTag,
-        _linkToCheck: link,
-      } as any);
+        needsMetaCheck: !hasRSSTag && Boolean(link),
+      });
     }
   } catch (error) {
     console.warn(`Error parsing RSS feed for ${memberName}:`, error);
@@ -97,34 +98,27 @@ function parseRSSFeed(xml: string, memberName: string, feedUrl: string): MemberP
   return posts;
 }
 
-export async function fetchAllMemberPosts(memberBlogFeeds: Array<{ nickname: string; rssFeed: string }>): Promise<MemberPost[]> {
-  let allPosts: MemberPost[] = [];
+export async function fetchAllMemberPosts(memberBlogFeeds: MemberFeed[]): Promise<MemberPost[]> {
+  // Fetch all feeds in parallel; a failed feed resolves to an empty list
+  const feedItems = await Promise.all(
+    memberBlogFeeds.map(async (member) => fetchRSSFeed(member.rssFeed, member.nickname))
+  );
 
-  for (const member of memberBlogFeeds) {
-    const posts = await fetchRSSFeed(member.rssFeed, member.nickname);
-    
-    // Check posts without RSS tags for HTML meta tag
-    for (const post of posts) {
-      const hasRSSTag = (post as any)._hasRSSTag;
-      if (!hasRSSTag && (post as any)._linkToCheck) {
-        const hasMeta = await checkPostForPwnissaMeta((post as any)._linkToCheck);
-        if (!hasMeta) {
-          // Skip posts without pwnissa tag
-          continue;
-        }
+  const allPosts: MemberPost[] = [];
+
+  for (const items of feedItems) {
+    for (const item of items) {
+      // Posts without the RSS tag only pass when the post page has the meta tag
+      if (item.needsMetaCheck) {
+        const hasMeta = await checkPostForPwnissaMeta(item.link);
+        if (!hasMeta) continue;
       }
-      
-      // Clean up temporary fields
-      delete (post as any)._hasRSSTag;
-      delete (post as any)._linkToCheck;
+
+      const { needsMetaCheck: _needsMetaCheck, ...post } = item;
       allPosts.push(post);
     }
   }
 
   // Sort by date, newest first
-  allPosts.sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime());
-
-  return allPosts;
+  return allPosts.sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime());
 }
-
-export type { MemberPost };

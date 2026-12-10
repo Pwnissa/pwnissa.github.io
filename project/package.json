@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "deploy": "astro build && touch dist/.nojekyll && gh-pages -d dist --dotfiles --message 'dist update' && node scripts/submit-indexnow.js"
+    "deploy": "astro build && touch dist/.nojekyll && gh-pages -d dist --dotfiles --message 'dist update' && node scripts/submit-indexnow.js",
+    "check": "astro check"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^6.3.2",
@@ -20,6 +21,12 @@
     "remark-math": "^6.0.0"
   },
   "devDependencies": {
-    "gh-pages": "^6.3.0"
+    "@astrojs/check": "^0.9.12",
+    "gh-pages": "^6.3.0",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "@emnapi/core": "2.0.0-beta.6",
+    "@emnapi/runtime": "2.0.0-beta.6"
   }
 }

@@ -5,7 +5,7 @@ import '../styles/blog.css';
 export interface Props {
   frontmatter: {
     title: string;
-    date: string;
+    date: string | Date;
     author: string;
     tags: string[];
     image?: string;

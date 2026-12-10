@@ -246,21 +246,21 @@
 </style>
 
 <script>
-  const grid = document.querySelector('.bento-grid');
-  const tile = document.getElementById('readme-tile');
-  const toggle = document.getElementById('readme-toggle');
-  const more = document.getElementById('readme-more');
-
-  if (grid && tile && toggle && more) {
-    const label = toggle.querySelector('.readme-toggle-label');
-    const arrow = toggle.querySelector('.arrow');
+  function setupReadme(
+    grid: HTMLElement,
+    tile: HTMLElement,
+    toggle: HTMLElement,
+    more: HTMLElement,
+    label: HTMLElement,
+    arrow: HTMLElement,
+  ) {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const wide = window.matchMedia('(min-width: 769px)');
     const DURATION = 360;
     let open = false;
     let animating = false;
 
-    const onEnd = (event) => {
+    const onEnd = (event: AnimationEvent) => {
       if (event.target === tile) finish();
     };
 
@@ -273,7 +273,7 @@
       if (!open) grid.classList.remove('readme-open');
     }
 
-    function setOpen(next) {
+    function setOpen(next: boolean) {
       if (next === open || animating) return;
       open = next;
       toggle.setAttribute('aria-expanded', String(open));
@@ -299,7 +299,7 @@
     // The tile toggles from anywhere, both when collapsed and when expanded.
     // Links inside keep working as usual.
     tile.addEventListener('click', (event) => {
-      if (event.target.closest('a')) return;
+      if (event.target instanceof Element && event.target.closest('a')) return;
       // Selecting text (for example to copy the email) should not close the tile
       const selection = window.getSelection();
       if (selection && selection.toString().length > 0) return;
@@ -312,5 +312,16 @@
         toggle.focus();
       }
     });
+  }
+
+  const grid = document.querySelector<HTMLElement>('.bento-grid');
+  const tile = document.getElementById('readme-tile');
+  const toggle = document.getElementById('readme-toggle');
+  const more = document.getElementById('readme-more');
+  const label = toggle?.querySelector<HTMLElement>('.readme-toggle-label');
+  const arrow = toggle?.querySelector<HTMLElement>('.arrow');
+
+  if (grid && tile && toggle && more && label && arrow) {
+    setupReadme(grid, tile, toggle, more, label, arrow);
   }
 </script>

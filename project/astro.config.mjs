@@ -11,7 +11,6 @@ export default defineConfig({
   site: 'https://pwnissa.it/',
   integrations: [mdx(), sitemap()],
   markdown: {
-    drafts: true,
     shikiConfig: {
       theme: 'dracula',
       wrap: true
