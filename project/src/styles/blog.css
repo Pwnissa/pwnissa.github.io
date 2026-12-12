@@ -19,6 +19,11 @@
 
 .blog-container {
   max-width: 1000px;
+  /* The body is a column flex, and a wide code block or a long URL in a post
+     stretches an auto-width flex item past the viewport on phones. A definite
+     width keeps the container at the viewport and lets the pre blocks scroll
+     inside their own overflow-x: auto box instead. */
+  width: 100%;
   margin: 0 auto;
   padding: 120px 20px 40px;
 }
@@ -87,6 +92,9 @@
   border-radius: 15px;
   padding: 40px;
   backdrop-filter: blur(10px);
+  /* Long unbreakable strings (URLs, identifiers) must wrap instead of
+     widening the article and scrolling the page sideways on phones. */
+  overflow-wrap: anywhere;
 }
 
 .article-content h2 {
