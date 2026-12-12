@@ -257,6 +257,14 @@
   transition: transform 0.2s ease;
 }
 
+/* The link arrows are inline SVGs (components/Arrow.astro): a 1em stroke
+   drawing that follows the text colour. Inside a flex link it never
+   shrinks; in plain text it sits on the lowercase line. */
+svg.arrow {
+  flex-shrink: 0;
+  vertical-align: -0.125em;
+}
+
 .tile-link:hover .arrow {
   transform: translateX(4px);
 }

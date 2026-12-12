@@ -6,6 +6,7 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { formatDate } from '../../lib/dates';
+import Arrow from '../Arrow.astro';
 
 export interface Props {
   featured: {
@@ -45,7 +46,7 @@ const featuredMeta = featured
   <div class="card-content">
     <div class="tile-head">
       <h2>Blog</h2>
-      <a href="/blog" class="tile-link">All posts <span class="arrow" aria-hidden="true">→</span></a>
+      <a href="/blog" class="tile-link">All posts <Arrow /></a>
     </div>
     {featured && (
       <div class="featured">
@@ -60,7 +61,7 @@ const featuredMeta = featured
         <li class="post-item">
           <a href={post.url} target={post.isLocal ? '_self' : '_blank'} rel={post.isLocal ? '' : 'noopener noreferrer'} class="post-title-link">
             {post.frontmatter.title}
-            {!post.isLocal && <span class="external-icon"><span class="sr-only">External post</span>↗&#xFE0E;</span>}
+            {!post.isLocal && <span class="external-icon"><span class="sr-only">External post</span><Arrow direction="external" /></span>}
           </a>
           <div class="post-meta">
             {[formatDate(post.frontmatter.date), post.frontmatter.author].map(item => <span>{item}</span>)}

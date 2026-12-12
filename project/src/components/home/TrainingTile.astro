@@ -3,6 +3,8 @@
  * TrainingTile — Overview of Pwnissa Academy with a link to the
  * deep-dive page and to the CTF platform.
  */
+import Arrow from '../Arrow.astro';
+
 ---
 <div class="info-card tile-training accent-green">
   <div class="card-content">
@@ -10,8 +12,8 @@
     <p class="stat-num">80+</p>
     <p class="stat-text">challenges on our training platform, cooked by our players for Pwnissa Academy, our CTF training program for UniGe students.</p>
     <div class="training-links">
-      <a href="/training/pwnissa-academy" class="tile-link">About Pwnissa Academy <span class="arrow" aria-hidden="true">→</span></a>
-      <a href="https://challs.pwnissa.it" target="_blank" rel="noopener noreferrer" class="tile-link">Play on challs.pwnissa.it <span class="arrow" aria-hidden="true">↗&#xFE0E;</span></a>
+      <a href="/training/pwnissa-academy" class="tile-link">About Pwnissa Academy <Arrow /></a>
+      <a href="https://challs.pwnissa.it" target="_blank" rel="noopener noreferrer" class="tile-link">Play on challs.pwnissa.it <Arrow direction="external" /></a>
     </div>
   </div>
 </div>

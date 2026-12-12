@@ -20,7 +20,7 @@ npm run check    # type check (astro check); must pass before finishing
 - Container 1240px; gaps 28 / 24 / 20px; card padding 36 / 28 / 24px; radius 4px.
 - Fonts: Inter for body/UI, JetBrains Mono for metadata, `PwnissaLogoFont` only for page titles, tile labels, stats, and fact values. No en/em dashes in the pixel font: use `-`. No synthetic bold.
 - Accents label; they never colour body text. `--accent-blue` is never text.
-- Links are `.tile-link` with an arrow: `→` internal, `↗` external (with `rel="noopener noreferrer"`). No new filled or full-width buttons.
+- Links are `.tile-link` with an arrow from `project/src/components/Arrow.astro`: `<Arrow />` internal, `<Arrow direction="external" />` external (with `rel="noopener noreferrer"`). Never use the `↗`/`→` characters in markup: iOS renders `↗` as emoji, ignoring the accent colour. No new filled or full-width buttons.
 - Covers use `--cover-ratio`, `object-fit: cover`, centred, 120–280px. Never `contain` or a fixed height.
 - Do not add `min-height: 100vh` to sections. `body` is a flex column and keeps the footer at the bottom.
 - Images need `width`/`height` and alt text. Covers are decorative (empty alt + `aria-hidden` wrapper). Prefer WebP for public photos.

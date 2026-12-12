@@ -3,6 +3,7 @@
  * MemberCard — Photo tile for one member of the roster.
  */
 import { memberAccent } from '../lib/accents';
+import Arrow from './Arrow.astro';
 
 export interface Props {
   nickname: string;
@@ -34,7 +35,7 @@ const displayName = name && name !== nickname ? name : '';
       <h2 class="member-nickname">{nickname}</h2>
       {hasValidLink && (
         <a class="tile-link member-link" href={link} target="_blank" rel="noopener noreferrer" aria-label={`Open ${nickname}'s website`}>
-          <span aria-hidden="true">↗&#xFE0E;</span>
+          <Arrow direction="external" />
         </a>
       )}
     </div>

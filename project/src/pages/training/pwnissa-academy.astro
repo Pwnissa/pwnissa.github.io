@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import Arrow from '../../components/Arrow.astro';
 import '../../styles/tiles.css';
 
 const formUrl = 'https://forms.gle/uCkKRjq3B861tLRx9';
@@ -16,8 +17,8 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
           <p class="page-tagline">From zero to CTF</p>
           <p>Pwnissa Academy, also known as “Ethical hacking con Pwnissa”, introduces University of Genoa students to cybersecurity. It is designed and run by the students of the Pwnissa team, because we want to build a group of people who actually enjoy learning and hacking together.</p>
           <div class="page-hero-links">
-            <a href={formUrl} {...external} class="tile-link">Sign up for the Academy <span class="arrow" aria-hidden="true">↗&#xFE0E;</span></a>
-            <a href="https://challs.pwnissa.it/" {...external} class="tile-link">Access the CTF platform <span class="arrow" aria-hidden="true">↗&#xFE0E;</span></a>
+            <a href={formUrl} {...external} class="tile-link">Sign up for the Academy <Arrow direction="external" /></a>
+            <a href="https://challs.pwnissa.it/" {...external} class="tile-link">Access the CTF platform <Arrow direction="external" /></a>
           </div>
         </div>
         <div class="tile-photo page-hero-photo">
@@ -91,7 +92,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
                 <h3>2026/2027 · In progress</h3>
                 <p>The second edition of the course is in progress.</p>
                 <p>If you want to join, let us know by filling out the participation form.</p>
-                <a href={formUrl} {...external} class="tile-link">Participation form <span class="arrow" aria-hidden="true">↗&#xFE0E;</span></a>
+                <a href={formUrl} {...external} class="tile-link">Participation form <Arrow direction="external" /></a>
               </div>
               <div class="edition">
                 <h3>University of Montenegro · Podgorica</h3>

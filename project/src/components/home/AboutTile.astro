@@ -1,5 +1,6 @@
 ---
 import { socialLinks, pressLinks } from '../../consts';
+import Arrow from '../Arrow.astro';
 
 /**
  * AboutTile — "README.md" tile with the team's story. Clicking it expands
@@ -18,7 +19,10 @@ import { socialLinks, pressLinks } from '../../consts';
       <h2>README.md</h2>
       <button type="button" class="tile-link readme-toggle" id="readme-toggle" aria-expanded="false" aria-controls="readme-more">
         <span class="readme-toggle-label">Read more</span>
-        <span class="arrow" aria-hidden="true">↓</span>
+        <span class="arrow" aria-hidden="true">
+          <svg class="arrow-down" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14" /><path d="m5 12 7 7 7-7" /></svg>
+          <svg class="arrow-up" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5" /><path d="m19 12-7-7-7 7" /></svg>
+        </span>
       </button>
     </div>
 
@@ -40,7 +44,7 @@ import { socialLinks, pressLinks } from '../../consts';
                 rel={link.external ? 'noopener noreferrer' : undefined}
               >
                 {link.text}
-                {link.external && <span class="arrow" aria-hidden="true">↗&#xFE0E;</span>}
+                {link.external && <span class="arrow" aria-hidden="true"><Arrow direction="external" /></span>}
               </a>
             </li>
           ))}
@@ -49,7 +53,7 @@ import { socialLinks, pressLinks } from '../../consts';
         <ul class="readme-links">
           {pressLinks.map(link => (
             <li>
-              <a href={link.href} target="_blank" rel="noopener noreferrer">{link.name} <span class="arrow" aria-hidden="true">↗&#xFE0E;</span></a>
+              <a href={link.href} target="_blank" rel="noopener noreferrer">{link.name} <span class="arrow" aria-hidden="true"><Arrow direction="external" /></span></a>
             </li>
           ))}
         </ul>
@@ -155,6 +159,17 @@ import { socialLinks, pressLinks } from '../../consts';
   .readme-links .arrow {
     color: var(--text-secondary);
     margin-left: 4px;
+  }
+
+  /* The toggle arrow flips with the tile state; the hover transform still
+     comes from the shared .tile-link rules in tiles.css. */
+  .readme-toggle .arrow-up,
+  .readme-toggle[aria-expanded="true"] .arrow-down {
+    display: none;
+  }
+
+  .readme-toggle[aria-expanded="true"] .arrow-up {
+    display: block;
   }
 
   .readme-credit {
@@ -265,7 +280,6 @@ import { socialLinks, pressLinks } from '../../consts';
     toggle: HTMLElement,
     more: HTMLElement,
     label: HTMLElement,
-    arrow: HTMLElement,
   ) {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const wide = window.matchMedia('(min-width: 769px)');
@@ -291,7 +305,6 @@ import { socialLinks, pressLinks } from '../../consts';
       open = next;
       toggle.setAttribute('aria-expanded', String(open));
       label.textContent = open ? 'Show less' : 'Read more';
-      arrow.textContent = open ? '↑' : '↓';
       more.hidden = !open;
       tile.classList.toggle('is-open', open);
 
@@ -332,9 +345,8 @@ import { socialLinks, pressLinks } from '../../consts';
   const toggle = document.getElementById('readme-toggle');
   const more = document.getElementById('readme-more');
   const label = toggle?.querySelector<HTMLElement>('.readme-toggle-label');
-  const arrow = toggle?.querySelector<HTMLElement>('.arrow');
 
-  if (grid && tile && toggle && more && label && arrow) {
-    setupReadme(grid, tile, toggle, more, label, arrow);
+  if (grid && tile && toggle && more && label) {
+    setupReadme(grid, tile, toggle, more, label);
   }
 </script>

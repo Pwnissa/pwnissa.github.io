@@ -17,6 +17,9 @@
   --accent-teal: #21A698;
   --accent-orange: #F28A2E;
   --accent-pink: #F27EB4;
+  /* Legible on dark: the accent that marks Network cards and bird pets.
+     --accent-blue is decorative only (chips, OG art) and never text. */
+  --accent-indigo: #5B6CFF;
   --card-bg: rgba(255, 255, 255, 0.03);
   --card-border: rgba(255, 255, 255, 0.08);
   --container-width: 1240px;

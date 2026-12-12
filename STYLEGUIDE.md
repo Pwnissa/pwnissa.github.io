@@ -13,7 +13,7 @@ This is the working reference for feature agents. Code is the source of truth fo
 5. Inter is for body and UI. JetBrains Mono is for metadata. `PwnissaLogoFont` is only for page titles, tile labels, and stats.
 6. Never use en/em dashes (`–`/`—`) in the pixel font: its en dash is a filled square. Use `-`. Never fake bold.
 7. Accents label things. They do not colour body text. Use `--tile-accent` for tile headings, links, and borders.
-8. Use text links with arrows: `→` internal, `↗&#xFE0E;` external. Do not add filled or full-width buttons.
+8. Use text links with arrows drawn by `components/Arrow.astro` (`<Arrow />` internal, `<Arrow direction="external" />` external). Do not add filled or full-width buttons, and do not go back to text arrow characters: `↗` is emoji-capable, so iOS draws it with Apple's emoji font, which ignores the CSS colour.
 9. Covers use `--cover-ratio: w / h`, `object-fit: cover`, centred, 120–280px tall. Never `contain` or a fixed height.
 10. Never add `min-height: 100vh` to a page section. The body flex keeps the footer at the bottom.
 11. Respect `prefers-reduced-motion`, pause animation off-screen, and do not break the logo/Pwny easter eggs.
@@ -64,6 +64,7 @@ Defined in `project/src/styles/global.css`:
 | `--accent-teal` | `#21A698` | Default accent, links, story/team labels |
 | `--accent-orange` | `#F28A2E` | Crypto / fish data colour |
 | `--accent-pink` | `#F27EB4` | Misc / cat data colour |
+| `--accent-indigo` | `#5B6CFF` | Network / bird data colour; legible on black |
 | `--card-bg` | `rgba(255,255,255,.03)` | Legacy card surface |
 | `--card-border` | `rgba(255,255,255,.08)` | Legacy hairline |
 | `--container-width` | `1240px` | Navbar, footer, all pages |
@@ -231,7 +232,7 @@ Primary hierarchy is story, Blog, Training. Do not add a new primary tile withou
     <div class="card-content">
       <h2>Label</h2>
       <p>Short body copy.</p>
-      <a href="/members" class="tile-link">Meet the roster <span class="arrow" aria-hidden="true">→</span></a>
+      <a href="/members" class="tile-link">Meet the roster <Arrow /></a>
     </div>
   </section>
 </div>
@@ -248,13 +249,13 @@ Primary hierarchy is story, Blog, Training. Do not add a new primary tile withou
 ```astro
 <div class="tile-head">
   <h2>Blog</h2>
-  <a href="/blog" class="tile-link">All posts <span class="arrow" aria-hidden="true">→</span></a>
+  <a href="/blog" class="tile-link">All posts <Arrow /></a>
 </div>
 ```
 
 - `.tile-head` is the label-left, action-right row. It wraps before it overflows.
 - `.tile-link` is the only link style inside new UI. It has a 10px gap to the arrow; the arrow moves 4px on hover.
-- Internal: `→`. External: `↗&#xFE0E;`, plus `target="_blank" rel="noopener noreferrer"`. The `&#xFE0E;` variation selector forces the text glyph on iOS: without it WebKit renders `↗` with Apple's emoji font, which ignores the CSS accent colour and shows the grey system arrow.
+- Internal: `<Arrow />`. External: `<Arrow direction="external" />`, plus `target="_blank" rel="noopener noreferrer"`. The component draws a 1em inline SVG stroked with `currentColor`, so every platform shows the same arrow and it always takes the accent colour (text arrows break on iOS: `↗` falls into Apple's emoji font, which ignores CSS colour, and the forced text glyph is a thin sliver).
 - An icon-only link needs an `aria-label`. An external icon inside a longer title needs an `.sr-only` explanation.
 - A link that toggles content is a `<button class="tile-link">`, not an `<a>`. Reset its background and border in the component.
 
@@ -303,7 +304,7 @@ Primary hierarchy is story, Blog, Training. Do not add a new primary tile withou
     <p class="page-tagline">From zero to CTF</p>
     <p>One short paragraph.</p>
     <div class="page-hero-links">
-      <a href="/training/pwnissa-academy" class="tile-link">Join the Academy <span class="arrow" aria-hidden="true">→</span></a>
+      <a href="/training/pwnissa-academy" class="tile-link">Join the Academy <Arrow /></a>
     </div>
   </div>
   <div class="tile-photo page-hero-photo">
@@ -340,8 +341,8 @@ Primary hierarchy is story, Blog, Training. Do not add a new primary tile withou
 
 ### 6.7 Listing cards and the Blog index
 
-- The Blog listing is a lead plus index rows, not a card grid. The newest post opens the page as `PostLead`: one wide quiet tile, text left and cover right at 38% (16:9 minimum, Pwny-tile layout; stacks photo-on-top on phones). Every other post is a `PostRow`: a hairline row with a JetBrains Mono date column (132px, full-width under the title on phones), the title, `author · tags`, and, when the post has a cover, a thumbnail that keeps the cover's real ratio (`--thumb-ratio`, 168px wide, height clamped 64-128px; 96px/44-88px on phones) framed with the tile hairline so wide banners are never cut into a strange format. Rows size to themselves, so posts never stretch to match a taller neighbour. Local posts are green, external teal; external titles keep `↗` and an `.sr-only` "External post".
-- `MemberCard`: square photo, nickname, optional real name, plain-text tags, small `↗` link if the member has a valid `http` link.
+- The Blog listing is a lead plus index rows, not a card grid. The newest post opens the page as `PostLead`: one wide quiet tile, text left and cover right at 38% (16:9 minimum, Pwny-tile layout; stacks photo-on-top on phones). Every other post is a `PostRow`: a hairline row with a JetBrains Mono date column (132px, full-width under the title on phones), the title, `author · tags`, and, when the post has a cover, a thumbnail that keeps the cover's real ratio (`--thumb-ratio`, 168px wide, height clamped 64-128px; 96px/44-88px on phones) framed with the tile hairline so wide banners are never cut into a strange format. Rows size to themselves, so posts never stretch to match a taller neighbour. Local posts are green, external teal; external titles keep the external SVG arrow and an `.sr-only` "External post".
+- `MemberCard`: square photo, nickname, optional real name, plain-text tags, a small external-arrow link if the member has a valid `http` link.
 - `PetCard`: square photo, name, optional description, plain-text tags.
 - All are `.info-card` or `post-index-row` and must not grow their own card chrome.
 
@@ -398,7 +399,7 @@ Primary hierarchy is story, Blog, Training. Do not add a new primary tile withou
 - Toggles need `aria-expanded`, `aria-controls`, and a `hidden` attribute on collapsed content. Escape closes overlays.
 - Decorative covers: empty `alt`, `aria-hidden="true"` on the wrapper. Informative photos: describe the person or scene, not "image".
 - Icon-only links need `aria-label`. External links use `rel="noopener noreferrer"`.
-- `--accent-blue` is too dark for text on black. Use teal or gold for anything that must be read.
+- `--accent-blue` is too dark for text on black. Use teal or gold for anything that must be read; Network and bird accents use `--accent-indigo`.
 - Do not remove `.sr-only`, reduced-motion guards, or the `visibilitychange`/`IntersectionObserver` checks.
 
 ## 10. Images

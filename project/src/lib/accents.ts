@@ -9,7 +9,7 @@ import type { Pet } from '../data/pets';
 /** Member tags -> accent. */
 export const memberTagAccents: Record<string, string> = {
   web: 'var(--accent-teal)',
-  network: 'var(--accent-blue)',
+  network: 'var(--accent-indigo)',
   misc: 'var(--accent-pink)',
   pwn: 'var(--accent-green)',
   crypto: 'var(--accent-orange)',
@@ -23,7 +23,7 @@ export const memberTagAccents: Record<string, string> = {
 export const petTagAccents: Record<string, string> = {
   dog: 'var(--accent-teal)',
   cat: 'var(--accent-pink)',
-  bird: '#5b6cff',
+  bird: 'var(--accent-indigo)',
   reptile: 'var(--accent-green)',
   fish: 'var(--accent-orange)',
   mammal: 'var(--accent-gold)',

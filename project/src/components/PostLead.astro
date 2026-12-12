@@ -8,6 +8,7 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import type { Post } from '../lib/posts';
 import { formatDate } from '../lib/dates';
+import Arrow from './Arrow.astro';
 
 interface Props {
   post: Post;
@@ -24,7 +25,7 @@ const tags = post.frontmatter.tags ?? [];
     <h2 class="post-title">
       <a class="post-title-link" href={post.url} {...linkAttrs}>
         {post.frontmatter.title}
-        {!post.isLocal && <span class="external-icon"><span class="sr-only">External post</span>↗&#xFE0E;</span>}
+        {!post.isLocal && <span class="external-icon"><span class="sr-only">External post</span><Arrow direction="external" /></span>}
       </a>
     </h2>
     <div class="post-meta">

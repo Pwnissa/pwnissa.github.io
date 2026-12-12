@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import MemberCard from '../components/MemberCard.astro';
 import { members } from '../data/members';
+import Arrow from '../components/Arrow.astro';
 import '../styles/tiles.css';
 ---
 
@@ -30,7 +31,7 @@ import '../styles/tiles.css';
         <div class="card-content">
           <div class="tile-head">
             <h2>Our pets</h2>
-            <a href="/our-pets" class="tile-link">Meet our pets <span class="arrow" aria-hidden="true">→</span></a>
+            <a href="/our-pets" class="tile-link">Meet our pets <Arrow /></a>
           </div>
           <p>As Colette once said, "<i>Our perfect companions never have fewer than four feet</i>". Meet our beloved pets who brighten our lives every day!</p>
         </div>

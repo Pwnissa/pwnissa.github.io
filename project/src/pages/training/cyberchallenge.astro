@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import Arrow from '../../components/Arrow.astro';
 import '../../styles/tiles.css';
 
 const external = { target: '_blank', rel: 'noopener noreferrer' };
@@ -15,7 +16,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
           <p class="page-tagline">Formiamo la nuova generazione di Cyberdefender</p>
           <p>Italy's main training program for new cybersecurity experts, and the program where Pwnissa began.</p>
           <div class="page-hero-links">
-            <a href="https://cyberchallenge.it" {...external} class="tile-link">Discover CyberChallenge.IT <span class="arrow" aria-hidden="true">↗&#xFE0E;</span></a>
+            <a href="https://cyberchallenge.it" {...external} class="tile-link">Discover CyberChallenge.IT <Arrow direction="external" /></a>
           </div>
         </div>
         <div class="tile-photo page-hero-photo">
@@ -55,7 +56,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
                 <p>Members of Pwnissa also serve as judges at the European Cyber Security Challenge, and take part in the steering committee of CyberCup.IT.</p>
               </div>
             </div>
-            <a href="/training/pwnissa-academy" class="tile-link">About Pwnissa Academy <span class="arrow" aria-hidden="true">→</span></a>
+            <a href="/training/pwnissa-academy" class="tile-link">About Pwnissa Academy <Arrow /></a>
           </div>
         </section>
       </div>
