@@ -35,7 +35,7 @@ export const members: Member[] = [
     name: "Erika Corbo",
     photo: "/immagini_membri/erika_corbo.jpg",
     link: "https://github.com/eriseisarai",
-    tags: ["misc", "network", "bureaucracy"],
+    tags: ["network", "bureaucracy"],
   },
   {
     nickname: "AndyVale",
@@ -142,7 +142,8 @@ export const members: Member[] = [
   {
     nickname: "Tom1380",
     name: "Tommaso Thea Cioni",
-    photo: "https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop",
+    photo:
+      "https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg?auto=compress&cs=tinysrgb&w=300&h=300&fit=crop",
     tags: ["pwn"],
   },
   {
