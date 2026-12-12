@@ -122,7 +122,7 @@ export const members: Member[] = [
   {
     nickname: "IlPinguinoBello",
     name: "Emanuele Gaudiano",
-    photo: "/immagini_membri/emanuele_gaudiano.jpg",
+    photo: "/immagini_membri/emanuele_gaudiano.png",
     link: "https://github.com/Ema0426",
     tags: ["web", "slop"],
   },
