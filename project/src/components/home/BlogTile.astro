@@ -60,7 +60,7 @@ const featuredMeta = featured
         <li class="post-item">
           <a href={post.url} target={post.isLocal ? '_self' : '_blank'} rel={post.isLocal ? '' : 'noopener noreferrer'} class="post-title-link">
             {post.frontmatter.title}
-            {!post.isLocal && <span class="external-icon"><span class="sr-only">External post</span>↗</span>}
+            {!post.isLocal && <span class="external-icon"><span class="sr-only">External post</span>↗&#xFE0E;</span>}
           </a>
           <div class="post-meta">
             {[formatDate(post.frontmatter.date), post.frontmatter.author].map(item => <span>{item}</span>)}

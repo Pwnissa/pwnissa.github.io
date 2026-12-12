@@ -40,7 +40,7 @@ import { socialLinks, pressLinks } from '../../consts';
                 rel={link.external ? 'noopener noreferrer' : undefined}
               >
                 {link.text}
-                {link.external && <span class="arrow" aria-hidden="true">↗</span>}
+                {link.external && <span class="arrow" aria-hidden="true">↗&#xFE0E;</span>}
               </a>
             </li>
           ))}
@@ -49,7 +49,7 @@ import { socialLinks, pressLinks } from '../../consts';
         <ul class="readme-links">
           {pressLinks.map(link => (
             <li>
-              <a href={link.href} target="_blank" rel="noopener noreferrer">{link.name} <span class="arrow" aria-hidden="true">↗</span></a>
+              <a href={link.href} target="_blank" rel="noopener noreferrer">{link.name} <span class="arrow" aria-hidden="true">↗&#xFE0E;</span></a>
             </li>
           ))}
         </ul>

@@ -13,7 +13,7 @@ This is the working reference for feature agents. Code is the source of truth fo
 5. Inter is for body and UI. JetBrains Mono is for metadata. `PwnissaLogoFont` is only for page titles, tile labels, and stats.
 6. Never use en/em dashes (`–`/`—`) in the pixel font: its en dash is a filled square. Use `-`. Never fake bold.
 7. Accents label things. They do not colour body text. Use `--tile-accent` for tile headings, links, and borders.
-8. Use text links with arrows: `→` internal, `↗` external. Do not add filled or full-width buttons.
+8. Use text links with arrows: `→` internal, `↗&#xFE0E;` external. Do not add filled or full-width buttons.
 9. Covers use `--cover-ratio: w / h`, `object-fit: cover`, centred, 120–280px tall. Never `contain` or a fixed height.
 10. Never add `min-height: 100vh` to a page section. The body flex keeps the footer at the bottom.
 11. Respect `prefers-reduced-motion`, pause animation off-screen, and do not break the logo/Pwny easter eggs.
@@ -254,7 +254,7 @@ Primary hierarchy is story, Blog, Training. Do not add a new primary tile withou
 
 - `.tile-head` is the label-left, action-right row. It wraps before it overflows.
 - `.tile-link` is the only link style inside new UI. It has a 10px gap to the arrow; the arrow moves 4px on hover.
-- Internal: `→`. External: `↗`, plus `target="_blank" rel="noopener noreferrer"`.
+- Internal: `→`. External: `↗&#xFE0E;`, plus `target="_blank" rel="noopener noreferrer"`. The `&#xFE0E;` variation selector forces the text glyph on iOS: without it WebKit renders `↗` with Apple's emoji font, which ignores the CSS accent colour and shows the grey system arrow.
 - An icon-only link needs an `aria-label`. An external icon inside a longer title needs an `.sr-only` explanation.
 - A link that toggles content is a `<button class="tile-link">`, not an `<a>`. Reset its background and border in the component.
 

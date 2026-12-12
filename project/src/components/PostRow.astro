@@ -26,7 +26,7 @@ const meta = [post.frontmatter.author, ...(post.frontmatter.tags ?? [])].join(' 
     <h2 class="post-index-title">
       <a class="post-title-link" href={post.url} {...linkAttrs}>
         {post.frontmatter.title}
-        {!post.isLocal && <span class="external-icon"><span class="sr-only">External post</span>↗</span>}
+        {!post.isLocal && <span class="external-icon"><span class="sr-only">External post</span>↗&#xFE0E;</span>}
       </a>
     </h2>
     {meta && <p class="post-tags">{meta}</p>}
