@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import PetCard from '../components/PetCard.astro';
 import { pets } from '../data/pets';
+import { thumbUrl } from '../lib/thumbs';
 import '../styles/tiles.css';
 ---
 
@@ -19,7 +20,7 @@ import '../styles/tiles.css';
           <PetCard
             name={pet.name}
             info={pet.info}
-            photo={pet.photo}
+            photo={thumbUrl(pet.photo)}
             tags={pet.tags}
           />
         ))}

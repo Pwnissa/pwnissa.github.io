@@ -164,7 +164,7 @@ export const members: Member[] = [
   {
     nickname: "Pwny",
     name: "Pwny the Horse",
-    photo: "/immagini_membri/pwny.jpg",
+    photo: "/immagini_membri/pwny.webp",
     link: "https://github.com/WAPEETY/ASCII-horses",
     role: "mascot",
     tags: ["pwn", "gambling"],

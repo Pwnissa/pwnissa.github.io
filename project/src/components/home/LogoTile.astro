@@ -8,16 +8,26 @@
 <div class="tile-logo" id="logo-tile">
   <h1 class="sr-only">Pwnissa, the Capture the Flag team of the University of Genoa</h1>
   <div class="logo-wrapper" id="logo-wrapper">
-    <img
-      src="/logo-glitch.webp"
-      alt="CTF Team Logo"
+    <!-- The glitch loop as a 250KB VP9 WebM (was a 1.5MB animated WebP).
+         Flattened onto the page background so it needs no alpha; the poster
+         paints instantly and doubles as the fallback on browsers that do
+         not play WebM (older iOS), where the logo is simply static. -->
+    <video
+      src="/logo-glitch.webm"
+      poster="/logo-glitch-poster.webp"
       class="logo"
       id="main-glitch-logo"
       width="400"
       height="559"
-      fetchpriority="high"
+      autoplay
+      muted
+      loop
+      playsinline
+      disablepictureinpicture
       title="Click me 5 times!"
-    />
+      role="img"
+      aria-label="CTF Team Logo"
+    ></video>
   </div>
   <div class="recipe-wrapper hidden" id="recipe-wrapper">
     <div class="recipe">
@@ -132,6 +142,11 @@
     const recipeWrapper = document.getElementById('recipe-wrapper');
     let clickCount = 0;
     let clickTimeout: ReturnType<typeof setTimeout>;
+
+    // Reduced motion: the glitch loop stays on its poster frame.
+    if (logo instanceof HTMLVideoElement && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      logo.pause();
+    }
 
     if (logo) {
       logo.addEventListener('click', () => {

@@ -1,6 +1,7 @@
 @font-face {
   font-family: 'PwnissaLogoFont';
-  src: url('/fonts/G7_Cube_5.ttf') format('truetype');
+  /* woff2 build of the master TTF, kept in src/assets/fonts/ (not deployed) */
+  src: url('/fonts/G7_Cube_5.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: swap;

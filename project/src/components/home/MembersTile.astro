@@ -5,19 +5,17 @@
  * swapped for another member's photo.
  */
 import { members, players } from '../../data/members';
+import { thumbUrl } from '../../lib/thumbs';
 import Arrow from '../Arrow.astro';
 
 // Members whose photo is hosted on the site (Pwny has its own tile).
 // The mosaic only ships the 256px WebP thumbnails generated at build time
-// (scripts/member-thumbs.mjs) — the same square, face-favouring crop the
+// (scripts/image-thumbs.mjs) — the same square, face-favouring crop the
 // CSS object-position would make — instead of the 100-200KB originals,
 // which stay on /members.
-const thumb = (photo: string) =>
-  `/immagini_membri/thumbs/${photo.slice('/immagini_membri/'.length).replace(/\.[^.]+$/, '')}.webp`;
-
 const roster = members
   .filter((member) => !member.role && member.photo.startsWith('/immagini_membri/'))
-  .map((member) => ({ nickname: member.nickname, photo: thumb(member.photo) }));
+  .map((member) => ({ nickname: member.nickname, photo: thumbUrl(member.photo) }));
 
 const faces = roster.slice(0, 6);
 ---
