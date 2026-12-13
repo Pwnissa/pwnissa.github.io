@@ -26,15 +26,15 @@ import '../styles/little-guy.css';
 
 // ---------------------------------------------------------------- constants
 
-const ART = 176;         // sprite cell in the sheet, in px
-const SIZE = 144;         // display size, px (keep in sync with .little-guy in little-guy.css)
+const ART = 200;         // sprite cell in the sheet, in px
+const SIZE = 72;          // display size, px (keep in sync with .little-guy in little-guy.css)
 const MAX_GUYS = 4;
 
 const GRAVITY = 2200;     // px/s^2
 const TERMINAL = 1400;    // max fall speed, px/s
-const WALK_SPEED = 80;    // px/s
-const HOP_V = 460;        // random hop while walking
-const JUMP_V = 620;       // click jump
+const WALK_SPEED = 55;    // px/s
+const HOP_V = 330;        // random hop while walking
+const JUMP_V = 430;       // click jump
 const STUN_V = 760;       // landing faster than this leaves him flat on the ground
 const FLING_MAX = 1600;   // throw speed clamp, px/s
 const SCROLL_STUN_V = 900; // scrolling the floor up faster than this stuns him
@@ -350,7 +350,7 @@ class Guy {
     // Jump hard enough to rise above the target, then let the arc carry him.
     const rise = Math.max(0, this.y + SIZE - target.y);
     const vJump = Math.max(JUMP_V, Math.sqrt(2 * GRAVITY * (rise + 12)));
-    this.vx = Math.max(90, Math.min(340, dx / 0.45));
+    this.vx = Math.max(80, Math.min(300, dx / 0.45));
     this.vy = -vJump;
     this.state = 'air';
     this.stateT = 0;
