@@ -14,8 +14,8 @@
  *  - the bottom of the screen is solid ground: he can never fall below it, and
  *    scrolling presses him onto it (flat on the ground) when it lifts into him
  *  - left alone: he walks, idles, waves hello at random, hops from tile to
- *    tile, lies down on tile edges, and faceplants for a moment when a fall
- *    (or a fling) was too hard
+ *    tile, lies down on tile edges, and when a fall (or a fling) hits too
+ *    hard he bounces once, lands flat on the ground and needs a moment
  *
  * prefers-reduced-motion: he spawns on a card in a static hello pose and does
  * not animate. The loop is skipped entirely; rAF naturally stops when the
@@ -36,6 +36,10 @@ const WALK_SPEED = 70;    // px/s — one stride per walk cycle (~67px ≈ a bod
 const HOP_V = 330;        // random hop while walking
 const JUMP_V = 430;       // click jump
 const STUN_V = 760;       // landing faster than this leaves him flat on the ground
+const BOUNCE_K = 0.38;    // a hard impact rebounds with this fraction of the speed
+const BOUNCE_MIN_V = 240; // ...but at least this, so every hard fall visibly hops
+const BOUNCE_MAX_V = 560; // ...and at most this: a little bounce, not a jump
+const BOUNCE_VX = 900;   // horizontal touchdown speed that also counts as "too hard"
 const FLING_MAX = 1600;   // throw speed clamp, px/s
 const SCROLL_STUN_V = 900; // scrolling the floor up faster than this stuns him
 const EDGE = 8;           // px of platform-edge forgiveness when standing
@@ -144,6 +148,7 @@ class Guy {
     this.lastFrame = null;
     this.frameT = 0;
     this.grabHistory = [];
+    this.bounces = 0;     // rebounds left before a hard landing settles him
     this.downT = 0;
     this.downX = 0;
     this.downY = 0;
@@ -179,6 +184,7 @@ class Guy {
       this.downX = p.x;
       this.downY = p.y;
       this.grabHistory = [{ t: this.downT, x: p.x, y: p.y }];
+      this.bounces = 0;
       this.state = 'grabbed';
       this.stateT = 0;
     });
@@ -287,14 +293,33 @@ class Guy {
   }
 
   land(impact) {
-    this.vy = 0;
-    this.vx = 0;
     this.stateT = 0;
     this.frameT = 0;
+
+    // Too much momentum: one little rebound off the ground before he
+    // settles. The bounce keeps part of his horizontal speed, so a hard
+    // fling skids him forward while he hops. (Hop landings stay well
+    // below both thresholds.)
+    const hardHit = impact > STUN_V || Math.abs(this.vx) > BOUNCE_VX;
+    if (hardHit && this.bounces < 1) {
+      this.bounces += 1;
+      const rebound = impact > STUN_V
+        ? Math.max(BOUNCE_MIN_V, Math.min(impact * BOUNCE_K, BOUNCE_MAX_V))
+        : BOUNCE_MIN_V;
+      this.vy = -rebound;
+      this.vx *= 0.6;
+      this.state = 'air';
+      return;
+    }
+
+    this.vy = 0;
+    this.vx = 0;
     this.nextDecision = 0.8 + Math.random() * 2;
 
-    // Fell from too high: he stays flat on the ground for a moment.
-    if (impact > STUN_V) {
+    // Hard landing -- or the touchdown after its bounce: flat on the
+    // ground for a moment.
+    if (hardHit || this.bounces > 0) {
+      this.bounces = 0;
       this.state = 'stunned';
       this.stunFor = 0.9 + Math.random() * 0.4;
       return;
@@ -314,6 +339,7 @@ class Guy {
   getUp() {
     this.stateT = 0;
     this.frameT = 0;
+    this.bounces = 0;
     this.nextDecision = 0.8 + Math.random() * 2;
     if (!this.greeted) {
       this.greeted = true;
@@ -468,8 +494,10 @@ class Guy {
         if (!this.supported()) {
           this.state = 'air';
           this.stateT = 0;
-        } else if (this.stateT > this.stunFor && this.state === 'stunned') {
-          this.getUp();
+        } else if (this.state === 'stunned') {
+          // Stun and sit time out separately: a stunned guy must not fall
+          // through to the sit timer (sitFor is 0 for him).
+          if (this.stateT > this.stunFor) this.getUp();
         } else if (this.stateT > this.sitFor) {
           this.state = 'walk';
           this.stateT = 0;
