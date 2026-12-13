@@ -1,0 +1,44 @@
+/* little-guy.css — styles for Pixel Pwny (scripts/little-guy.js).
+   Loaded lazily together with the module: nothing here touches the page
+   until spawnLittleGuy() runs. The size (48px) mirrors SIZE in the script:
+   16 art pixels at scale 3. */
+
+.little-guy {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 48px;
+  /* Above the bento tiles, below the navbar (1000) and horserace modal (1001). */
+  z-index: 500;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+
+.little-guy:active {
+  cursor: grabbing;
+}
+
+/* Flip (facing) and squash/stretch happen here, anchored to his feet. */
+.little-guy .lg-inner {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+}
+
+.little-guy .lg-inner canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* With reduced motion he sits still; no need to advertise grabbing. */
+@media (prefers-reduced-motion: reduce) {
+  .little-guy {
+    cursor: default;
+  }
+}

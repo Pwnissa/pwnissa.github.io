@@ -35,4 +35,17 @@ const latestPosts = sortedPosts.filter(post => post !== featuredPost).slice(0, f
       </div>
     </main>
   </div>
+
+  <script>
+    // Little-guy prototype trigger: Shift+G spawns one Pixel Pwny.
+    // The module (physics, pixel art, styles) is a separate bundle chunk that
+    // only loads on first spawn — zero cost until then. Eventually the secret
+    // reveals (recipe, horserace, ...) will call spawnLittleGuy() instead of
+    // this debug key.
+    document.addEventListener('keydown', (e) => {
+      if (e.shiftKey && e.code === 'KeyG' && !e.repeat) {
+        import('../scripts/little-guy.js').then((m) => m.spawnLittleGuy());
+      }
+    });
+  </script>
 </Layout>
