@@ -32,7 +32,7 @@ const MAX_GUYS = 4;
 
 const GRAVITY = 2200;     // px/s^2
 const TERMINAL = 1400;    // max fall speed, px/s
-const WALK_SPEED = 55;    // px/s
+const WALK_SPEED = 70;    // px/s — one stride per walk cycle (~67px ≈ a body length)
 const HOP_V = 330;        // random hop while walking
 const JUMP_V = 430;       // click jump
 const STUN_V = 760;       // landing faster than this leaves him flat on the ground
@@ -345,12 +345,17 @@ class Guy {
   }
 
   hopTo(target) {
-    const tx = target.left + Math.min((target.right - target.left) / 2, 90);
+    // Aim a little way into the target, on the side we come from, and keep
+    // the clamp sign-aware so leftward hops actually fly left.
+    const into = Math.min((target.right - target.left) / 2, 60);
+    const tx = this.facing > 0 ? target.left + into : target.right - into;
     const dx = tx - this.x;
     // Jump hard enough to rise above the target, then let the arc carry him.
     const rise = Math.max(0, this.y + SIZE - target.y);
     const vJump = Math.max(JUMP_V, Math.sqrt(2 * GRAVITY * (rise + 12)));
-    this.vx = Math.max(80, Math.min(300, dx / 0.45));
+    const want = dx / 0.45;
+    const mag = Math.max(80, Math.min(340, Math.abs(want)));
+    this.vx = (want < 0 ? -1 : 1) * mag;
     this.vy = -vJump;
     this.state = 'air';
     this.stateT = 0;
@@ -480,10 +485,10 @@ class Guy {
     // pick from their frame list; the rest are single poses.
     if (this.state === 'walk') {
       this.frameT += dt;
-      this.frame = WALK_CYCLE[Math.floor(this.frameT / 0.09) % WALK_CYCLE.length];
+      this.frame = WALK_CYCLE[Math.floor(this.frameT / 0.16) % WALK_CYCLE.length];
     } else if (this.state === 'hello') {
       this.frameT += dt;
-      this.frame = HI_CYCLE[Math.floor(this.frameT / 0.12) % HI_CYCLE.length];
+      this.frame = HI_CYCLE[Math.floor(this.frameT / 0.15) % HI_CYCLE.length];
     } else if (this.state === 'air' || this.state === 'grabbed') {
       this.frame = 'fall';
     } else if (this.state === 'stunned') {
