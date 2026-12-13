@@ -761,8 +761,8 @@ function hideBanner() {
 
 /**
  * Spawn one pet of the given kind. Safe to call repeatedly; capped at
- * MAX_PETS in total. Falls in from above the About card (or sits still
- * under reduced motion).
+ * MAX_PETS in total. Falls in from the top middle of the screen (or sits
+ * still under reduced motion).
  */
 export function spawnPet(id) {
   if (!PETS[id] || activePets.length >= MAX_PETS) return;
@@ -780,13 +780,11 @@ export function spawnPet(id) {
         return;
       }
 
-      // Drop in from above the About card, at a random spot along it.
-      const about = platforms[0];
-      const x = about
-        ? about.left + Math.random() * Math.max(about.right - about.left - cfg.size, 40)
-        : 80;
-      g.x = x;
-      g.y = (about ? about.y : 300) - 420 - Math.random() * 80;
+      // Drop in from the top middle of the screen, right under where the
+      // unlock banner hangs; gravity takes it from there.
+      const doc = document.documentElement;
+      g.x = (doc.scrollWidth - cfg.size) / 2;
+      g.y = (window.scrollY || 0) - cfg.size - 60 - Math.random() * 80;
       g.state = 'air';
       g.render(0);
       ensureLoop();

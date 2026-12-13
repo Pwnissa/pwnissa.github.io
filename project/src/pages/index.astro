@@ -53,11 +53,16 @@ const latestPosts = sortedPosts.filter(post => post !== featuredPost).slice(0, f
       /* storage unavailable: pets simply stay asleep until a secret runs */
     }
 
-    // Debug key: Shift+G spawns an extra horse without unlocking anything.
-    document.addEventListener('keydown', (e) => {
-      if (e.shiftKey && e.code === 'KeyG' && !e.repeat) {
-        import('../scripts/pets.js').then((m) => m.spawnPet('horse'));
-      }
-    });
+    // Debug key, dev builds only: Shift+G runs the full unlock — banner,
+    // drop-in and saved presence, exactly like winning the horserace.
+    // import.meta.env.DEV is statically replaced, so production builds
+    // strip the listener and its dynamic import entirely.
+    if (import.meta.env.DEV) {
+      document.addEventListener('keydown', (e) => {
+        if (e.shiftKey && e.code === 'KeyG' && !e.repeat) {
+          import('../scripts/pets.js').then((m) => m.unlockPet('horse'));
+        }
+      });
+    }
   </script>
 </Layout>
