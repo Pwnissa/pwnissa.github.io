@@ -26,9 +26,8 @@ import '../styles/little-guy.css';
 
 // ---------------------------------------------------------------- constants
 
-const ART = 176;         // sprite cell, in px (sprites are drawn 1:1, native)
-const SCALE = 1;          // native sheet: no resampling
-const SIZE = ART * SCALE; // 176px guy (keep in sync with .little-guy in little-guy.css)
+const ART = 176;         // sprite cell in the sheet, in px
+const SIZE = 144;         // display size, px (keep in sync with .little-guy in little-guy.css)
 const MAX_GUYS = 4;
 
 const GRAVITY = 2200;     // px/s^2
@@ -38,7 +37,8 @@ const HOP_V = 460;        // random hop while walking
 const JUMP_V = 620;       // click jump
 const STUN_V = 760;       // landing faster than this leaves him flat on the ground
 const FLING_MAX = 1600;   // throw speed clamp, px/s
-const EDGE = 24;          // px of platform-edge forgiveness when standing
+const SCROLL_STUN_V = 900; // scrolling the floor up faster than this stuns him
+const EDGE = 8;           // px of platform-edge forgiveness when standing
 
 // Animation cycles from the reference sheets (see FRAMES).
 const WALK_CYCLE = ['walk_0', 'walk_1', 'walk_2', 'walk_3', 'walk_4', 'walk_5'];
@@ -71,11 +71,12 @@ function buildFrames() {
       frameCanvases = {};
       for (const [name, cell] of Object.entries(FRAME_CELL)) {
         const cv = document.createElement('canvas');
-        cv.width = ART;
-        cv.height = ART;
+        cv.width = SIZE;
+        cv.height = SIZE;
         const ctx = cv.getContext('2d');
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(sheet, cell * ART, 0, ART, ART, 0, 0, ART, ART);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(sheet, cell * ART, 0, ART, ART, 0, 0, SIZE, SIZE);
         frameCanvases[name] = cv;
       }
       resolve();
@@ -139,8 +140,6 @@ class Guy {
     this.helloFor = 0;
     this.stunFor = 0;
     this.greeted = false;
-    this.squashT = 0;
-    this.stretchT = 0;
     this.frame = 'walk_0';
     this.lastFrame = null;
     this.frameT = 0;
@@ -204,7 +203,6 @@ class Guy {
       if (now - this.downT < 250 && moved < 6) {
         this.vy = -JUMP_V;
         this.vx = this.facing * 60;
-        this.stretchT = 0.1;
         this.state = 'air';
         return;
       }
@@ -275,7 +273,6 @@ class Guy {
       }
     } else if (r < 0.42) {
       this.vy = -HOP_V;
-      this.stretchT = 0.1;
       this.state = 'air';
     } else if (p && r < 0.55) {
       const nearRight = Math.abs(this.x + SIZE - p.right) < 26;
@@ -292,7 +289,6 @@ class Guy {
   land(impact) {
     this.vy = 0;
     this.vx = 0;
-    this.squashT = 0.12;
     this.stateT = 0;
     this.frameT = 0;
     this.nextDecision = 0.8 + Math.random() * 2;
@@ -356,24 +352,24 @@ class Guy {
     const vJump = Math.max(JUMP_V, Math.sqrt(2 * GRAVITY * (rise + 12)));
     this.vx = Math.max(90, Math.min(340, dx / 0.45));
     this.vy = -vJump;
-    this.stretchT = 0.1;
     this.state = 'air';
     this.stateT = 0;
   }
 
   update(dt) {
     // The screen bottom is solid: if scrolling lifted the floor past him
-    // (or he ended up below it), he gets pressed onto it, flat on the ground.
+    // (or he ended up below it), he is pressed onto it. A fast scroll-up
+    // slams the ground into him -- faceplant -- while a slow one just
+    // carries him along.
     if (this.state !== 'grabbed' && this.feet() > floor.y + 1) {
       this.y = floor.y - SIZE;
       this.vx = 0;
       this.vy = 0;
-      if (this.state !== 'stunned') {
+      if (this.state !== 'stunned' && floorV < -SCROLL_STUN_V) {
         this.state = 'stunned';
         this.stateT = 0;
         this.frameT = 0;
-        this.stunFor = 0.6;
-        this.squashT = 0.12;
+        this.stunFor = 0.8;
       }
     }
 
@@ -507,21 +503,8 @@ class Guy {
       this.ctx.drawImage(frameCanvases[this.frame], 0, 0, SIZE, SIZE);
     }
 
-    // Squash / stretch (landing and jumps), then place him.
-    let sx = 1;
-    let sy = 1;
-    if (this.squashT > 0) {
-      this.squashT = Math.max(0, this.squashT - dt);
-      const k = this.squashT / 0.12;
-      sx = 1 + 0.22 * k;
-      sy = 1 - 0.22 * k;
-    } else if (this.stretchT > 0) {
-      this.stretchT = Math.max(0, this.stretchT - dt);
-      const k = this.stretchT / 0.1;
-      sx = 1 - 0.15 * k;
-      sy = 1 + 0.15 * k;
-    }
-    this.inner.style.transform = `scaleX(${this.facing * sx}) scaleY(${sy})`;
+    // Place him (no squash/stretch: the sprite is never compressed).
+    this.inner.style.transform = `scaleX(${this.facing})`;
     this.el.style.transform = `translate3d(${Math.round(this.x)}px, ${Math.round(this.y)}px, 0)`;
   }
 
@@ -556,6 +539,8 @@ const guys = [];
 let loadPromise = null;
 let rafId = null;
 let lastT = 0;
+let lastFloorY = 0;
+let floorV = 0; // px/s the screen floor moves (negative = rising, scroll up)
 let listenersBound = false;
 
 function loop(t) {
@@ -564,6 +549,9 @@ function loop(t) {
   lastT = t;
   if (document.hidden) return;
   updateFloor();
+  const dy = floor.y - lastFloorY;
+  floorV = dt > 0 ? dy / dt : 0;
+  lastFloorY = floor.y;
   for (const g of guys) {
     g.update(dt);
     g.render(dt);
