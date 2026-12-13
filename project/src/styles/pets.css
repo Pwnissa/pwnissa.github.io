@@ -1,14 +1,12 @@
-/* little-guy.css — styles for Pixel Pwny (scripts/little-guy.js).
+/* pets.css — styles for the pets (scripts/pets.js).
    Loaded lazily together with the module: nothing here touches the page
-   until spawnLittleGuy() runs. The size (72px) mirrors SIZE in the script:
+   until a pet spawns. Each pet's size is set inline from its catalog entry;
    the frames are drawn 1:1 from the sheet. */
 
-.little-guy {
+.pet {
   position: absolute;
   top: 0;
   left: 0;
-  width: 72px;
-  height: 72px;
   /* Above the bento tiles, below the navbar (1000) and horserace modal (1001). */
   z-index: 500;
   pointer-events: auto;
@@ -19,18 +17,18 @@
   will-change: transform;
 }
 
-.little-guy:active {
+.pet:active {
   cursor: grabbing;
 }
 
-/* Flip (facing) and squash/stretch happen here, anchored to his feet. */
-.little-guy .lg-inner {
+/* The facing flip is anchored to his feet. */
+.pet .pet-inner {
   width: 100%;
   height: 100%;
   transform-origin: 50% 100%;
 }
 
-.little-guy .lg-inner canvas {
+.pet .pet-inner canvas {
   display: block;
   width: 100%;
   height: 100%;
@@ -38,7 +36,7 @@
 
 /* With reduced motion he sits still; no need to advertise grabbing. */
 @media (prefers-reduced-motion: reduce) {
-  .little-guy {
+  .pet {
     cursor: default;
   }
 }

@@ -1,10 +1,19 @@
 /**
- * little-guy.js — Pixel Pwny, a tiny mascot that walks around the homepage
- * bento tiles and is affected by gravity.
+ * pets.js — tiny companions that walk around the homepage bento tiles and
+ * are affected by gravity. The Pixel Pwny horse is the first one.
  *
- * This module is lazy-loaded (dynamic import) exactly like scripts/horserace.js:
- * until spawnLittleGuy() is called the first time, none of this code — art,
- * CSS, physics loop — is downloaded or parsed. Once active, everything runs on
+ * A pet is a catalog entry (see PETS below): a sprite sheet, its frame
+ * layout, a display size and a walk speed. Adding a pet means dropping a
+ * sheet in public/pets/ plus one entry here — the Pet class, physics and
+ * spawning are shared.
+ *
+ * Unlocking is tied to the site's secrets: winning the Pwny horserace, for
+ * example, calls unlockPet('horse'). Unlocked pets are remembered in
+ * localStorage and wake up on every later visit (wakePets()).
+ *
+ * This module is lazy-loaded (dynamic import) exactly like
+ * scripts/horserace.js: until a pet spawns, none of this code — art, CSS,
+ * physics loop — is downloaded or parsed. Once active, everything runs on
  * a single requestAnimationFrame loop using only transform changes, so it
  * stays on the compositor and never triggers layout.
  *
@@ -22,71 +31,82 @@
  * tab is hidden.
  */
 
-import '../styles/little-guy.css';
+import '../styles/pets.css';
 
 // ---------------------------------------------------------------- constants
 
-const ART = 200;         // sprite cell in the sheet, in px
-const SIZE = 72;          // display size, px (keep in sync with .little-guy in little-guy.css)
-const MAX_GUYS = 4;
+const MAX_PETS = 4;      // total live pets across all kinds
 
 const GRAVITY = 2200;     // px/s^2
 const TERMINAL = 1400;    // max fall speed, px/s
-const WALK_SPEED = 70;    // px/s — one stride per walk cycle (~67px ≈ a body length)
 const HOP_V = 330;        // random hop while walking
 const JUMP_V = 430;       // click jump
 const STUN_V = 760;       // landing faster than this leaves him flat on the ground
 const BOUNCE_K = 0.38;    // a hard impact rebounds with this fraction of the speed
 const BOUNCE_MIN_V = 240; // ...but at least this, so every hard fall visibly hops
 const BOUNCE_MAX_V = 560; // ...and at most this: a little bounce, not a jump
-const BOUNCE_VX = 900;   // horizontal touchdown speed that also counts as "too hard"
+const BOUNCE_VX = 900;    // horizontal touchdown speed that also counts as "too hard"
 const FLING_MAX = 1600;   // throw speed clamp, px/s
 const SCROLL_STUN_V = 900; // scrolling the floor up faster than this stuns him
 const EDGE = 8;           // px of platform-edge forgiveness when standing
 
-// Animation cycles from the reference sheets (see FRAMES).
-const WALK_CYCLE = ['walk_0', 'walk_1', 'walk_2', 'walk_3', 'walk_4', 'walk_5'];
-const HI_CYCLE = ['hi_0', 'hi_1', 'hi_2', 'hi_3', 'hi_4', 'hi_5'];
+// Unlocked pets are remembered here: a JSON array of catalog ids.
+// index.astro reads the same key to decide whether to load this module at
+// all — keep the two in sync.
+const STORAGE_KEY = 'pwnissa:pets';
 
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ---------------------------------------------------------------- pixel art
+// ---------------------------------------------------------------- pet catalog
 
-// The 17 frames are cut from the team's full sprite sheet
-// (~/Downloads/new_full_sheet.jpeg) at its native 7px pixel grid and packed
-// side by side into public/little-guy.png, 24x24 art px per cell, feet on the
-// cell's bottom edge. True colours straight from the sheet.
-const SHEET_URL = '/little-guy.webp';
-const FRAME_CELL = {
-  walk_0: 0, walk_1: 1, walk_2: 2, walk_3: 3, walk_4: 4, walk_5: 5,
-  hi_0: 6, hi_1: 7, hi_2: 8, hi_3: 9, hi_4: 10, hi_5: 11,
-  idle_a: 12, idle_b: 13,
-  fall: 14, grounded: 15, ground: 16,
+// A pet sheet is one horizontal strip of square cells, `art` px each, feet on
+// the cell's bottom edge. Frame names follow the horse's convention; the
+// walk and wave cycles are derived from the walk_* / hi_* names.
+//   walk_0..N  gait cycle   hi_0..N  wave cycle   idle_a/idle_b  idle poses
+//   fall       airborne     grounded flat on face ground    lying down
+const PETS = {
+  horse: {
+    name: 'Pixel Pwny',
+    sheet: '/pets/horse.webp',
+    art: 200,   // sprite cell in the sheet, px
+    size: 72,   // display size, px
+    speed: 70,  // walk speed, px/s — one stride per walk cycle (~a body length)
+    frames: {
+      walk_0: 0, walk_1: 1, walk_2: 2, walk_3: 3, walk_4: 4, walk_5: 5,
+      hi_0: 6, hi_1: 7, hi_2: 8, hi_3: 9, hi_4: 10, hi_5: 11,
+      idle_a: 12, idle_b: 13,
+      fall: 14, grounded: 15, ground: 16,
+    },
+  },
 };
 
-// One tiny offscreen canvas per frame, sliced from the sheet once; guys blit
-// from these. Loads lazily with the module.
-let frameCanvases = null;
+// ---------------------------------------------------------------- pixel art
 
-function buildFrames() {
+// One tiny offscreen canvas per frame per pet, sliced from the sheet once;
+// pets blit from these. Loaded lazily, cached per pet id.
+const petArt = new Map(); // id -> { frames: {name -> canvas}, walk: [], hi: [] }
+
+function buildFrames(cfg) {
   return new Promise((resolve, reject) => {
     const sheet = new Image();
     sheet.onload = () => {
-      frameCanvases = {};
-      for (const [name, cell] of Object.entries(FRAME_CELL)) {
+      const frames = {};
+      for (const [name, cell] of Object.entries(cfg.frames)) {
         const cv = document.createElement('canvas');
-        cv.width = SIZE;
-        cv.height = SIZE;
+        cv.width = cfg.size;
+        cv.height = cfg.size;
         const ctx = cv.getContext('2d');
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(sheet, cell * ART, 0, ART, ART, 0, 0, SIZE, SIZE);
-        frameCanvases[name] = cv;
+        ctx.drawImage(sheet, cell * cfg.art, 0, cfg.art, cfg.art, 0, 0, cfg.size, cfg.size);
+        frames[name] = cv;
       }
-      resolve();
+      const cycle = (prefix) =>
+        Object.keys(cfg.frames).filter((n) => n.startsWith(prefix + '_')).sort();
+      resolve({ frames, walk: cycle('walk'), hi: cycle('hi') });
     };
     sheet.onerror = reject;
-    sheet.src = SHEET_URL;
+    sheet.src = cfg.sheet;
   });
 }
 
@@ -129,10 +149,13 @@ function updateFloor() {
 
 // ---------------------------------------------------------------- the guy
 
-class Guy {
-  constructor(x, y) {
-    this.x = x;
-    this.y = y;
+class Pet {
+  constructor(cfg, art) {
+    this.cfg = cfg;   // catalog entry: sheet layout, size, speed
+    this.art = art;   // built frames + derived cycles for this pet kind
+    this.size = cfg.size;
+    this.x = 0;
+    this.y = 0;
     this.vx = 0;
     this.vy = 0;
     this.facing = 1;
@@ -154,13 +177,15 @@ class Guy {
     this.downY = 0;
 
     this.el = document.createElement('div');
-    this.el.className = 'little-guy';
+    this.el.className = 'pet';
+    this.el.style.width = `${this.size}px`;
+    this.el.style.height = `${this.size}px`;
     this.el.setAttribute('aria-hidden', 'true');
     this.inner = document.createElement('div');
-    this.inner.className = 'lg-inner';
+    this.inner.className = 'pet-inner';
     this.canvas = document.createElement('canvas');
-    this.canvas.width = SIZE;
-    this.canvas.height = SIZE;
+    this.canvas.width = this.size;
+    this.canvas.height = this.size;
     this.ctx = this.canvas.getContext('2d');
     this.ctx.imageSmoothingEnabled = false;
     this.inner.appendChild(this.canvas);
@@ -192,8 +217,8 @@ class Guy {
     this.el.addEventListener('pointermove', (e) => {
       if (this.state !== 'grabbed') return;
       const p = toDoc(e);
-      this.x = p.x - SIZE / 2;
-      this.y = p.y - SIZE / 2;
+      this.x = p.x - this.size / 2;
+      this.y = p.y - this.size / 2;
       const now = performance.now();
       this.grabHistory.push({ t: now, x: p.x, y: p.y });
       while (this.grabHistory.length > 6) this.grabHistory.shift();
@@ -231,14 +256,14 @@ class Guy {
   }
 
   feet() {
-    return this.y + SIZE;
+    return this.y + this.size;
   }
 
   // The platform currently under his feet, if any (tiles, footer, screen floor).
   platformUnder() {
     const f = this.feet();
     for (const p of [...platforms, floor]) {
-      if (Math.abs(p.y - f) < 3 && this.x + SIZE > p.left - EDGE && this.x < p.right + EDGE) {
+      if (Math.abs(p.y - f) < 3 && this.x + this.size > p.left - EDGE && this.x < p.right + EDGE) {
         return p;
       }
     }
@@ -250,7 +275,7 @@ class Guy {
   }
 
   clampX() {
-    const maxX = document.documentElement.scrollWidth - SIZE - 8;
+    const maxX = document.documentElement.scrollWidth - this.size - 8;
     if (this.x < 8) {
       this.x = 8;
       this.facing = 1;
@@ -281,7 +306,7 @@ class Guy {
       this.vy = -HOP_V;
       this.state = 'air';
     } else if (p && r < 0.55) {
-      const nearRight = Math.abs(this.x + SIZE - p.right) < 26;
+      const nearRight = Math.abs(this.x + this.size - p.right) < 26;
       const nearLeft = Math.abs(this.x - p.left) < 26;
       if (nearRight || nearLeft) {
         this.state = 'sit';
@@ -377,7 +402,7 @@ class Guy {
     const tx = this.facing > 0 ? target.left + into : target.right - into;
     const dx = tx - this.x;
     // Jump hard enough to rise above the target, then let the arc carry him.
-    const rise = Math.max(0, this.y + SIZE - target.y);
+    const rise = Math.max(0, this.y + this.size - target.y);
     const vJump = Math.max(JUMP_V, Math.sqrt(2 * GRAVITY * (rise + 12)));
     const want = dx / 0.45;
     const mag = Math.max(80, Math.min(340, Math.abs(want)));
@@ -393,7 +418,7 @@ class Guy {
     // slams the ground into him -- faceplant -- while a slow one just
     // carries him along.
     if (this.state !== 'grabbed' && this.feet() > floor.y + 1) {
-      this.y = floor.y - SIZE;
+      this.y = floor.y - this.size;
       this.vx = 0;
       this.vy = 0;
       if (this.state !== 'stunned' && floorV < -SCROLL_STUN_V) {
@@ -424,7 +449,7 @@ class Guy {
             if (
               p.y >= prevFeet - 0.5 &&
               p.y <= f &&
-              this.x + SIZE > p.left - EDGE &&
+              this.x + this.size > p.left - EDGE &&
               this.x < p.right + EDGE &&
               (landY === null || p.y < landY)
             ) {
@@ -432,7 +457,7 @@ class Guy {
             }
           }
           if (landY !== null) {
-            this.y = landY - SIZE;
+            this.y = landY - this.size;
             this.land(this.vy);
           }
         }
@@ -440,7 +465,7 @@ class Guy {
       }
 
       case 'walk': {
-        this.vx = this.facing * WALK_SPEED;
+        this.vx = this.facing * this.cfg.speed;
         this.x += this.vx * dt;
         if (!this.supported()) {
           this.state = 'air';
@@ -451,7 +476,7 @@ class Guy {
         // walking off it, when there is one within reach.
         const p = this.platformUnder();
         if (p && p.right < 1e4) {
-          const edgeDist = this.facing > 0 ? p.right - (this.x + SIZE) : this.x - p.left;
+          const edgeDist = this.facing > 0 ? p.right - (this.x + this.size) : this.x - p.left;
           if (edgeDist < 16) {
             const target = this.findHopTarget(p);
             if (target && Math.random() < 0.8) {
@@ -513,10 +538,10 @@ class Guy {
     // pick from their frame list; the rest are single poses.
     if (this.state === 'walk') {
       this.frameT += dt;
-      this.frame = WALK_CYCLE[Math.floor(this.frameT / 0.16) % WALK_CYCLE.length];
+      this.frame = this.art.walk[Math.floor(this.frameT / 0.16) % this.art.walk.length];
     } else if (this.state === 'hello') {
       this.frameT += dt;
-      this.frame = HI_CYCLE[Math.floor(this.frameT / 0.15) % HI_CYCLE.length];
+      this.frame = this.art.hi[Math.floor(this.frameT / 0.15) % this.art.hi.length];
     } else if (this.state === 'air' || this.state === 'grabbed') {
       this.frame = 'fall';
     } else if (this.state === 'stunned') {
@@ -532,8 +557,8 @@ class Guy {
     // Only repaint the sprite when the frame actually changed.
     if (this.frame !== this.lastFrame) {
       this.lastFrame = this.frame;
-      this.ctx.clearRect(0, 0, SIZE, SIZE);
-      this.ctx.drawImage(frameCanvases[this.frame], 0, 0, SIZE, SIZE);
+      this.ctx.clearRect(0, 0, this.size, this.size);
+      this.ctx.drawImage(this.art.frames[this.frame], 0, 0, this.size, this.size);
     }
 
     // Place him (no squash/stretch: the sprite is never compressed).
@@ -546,7 +571,7 @@ class Guy {
     const p = platforms[0];
     if (p) {
       this.x = p.left + 40;
-      this.y = p.y - SIZE;
+      this.y = p.y - this.size;
     }
     // Reduced motion: no animation, so greet with the (static) hello pose.
     this.state = 'hello';
@@ -560,7 +585,7 @@ class Guy {
     for (const p of platforms) {
       if (p.y >= f - 4 && (best === null || p.y < best.y)) best = p;
     }
-    if (best) this.y = best.y - SIZE;
+    if (best) this.y = best.y - this.size;
     this.clampX();
     this.render(0);
   }
@@ -568,13 +593,13 @@ class Guy {
 
 // ---------------------------------------------------------------- loop + API
 
-const guys = [];
-let loadPromise = null;
+const activePets = [];
+const artPromises = new Map(); // pet id -> Promise (frames loading)
 let rafId = null;
 let lastT = 0;
 let lastFloorY = 0;
 let floorV = 0; // px/s the screen floor moves (negative = rising, scroll up)
-let listenersBound = false;
+let sceneBound = false;
 
 function loop(t) {
   rafId = requestAnimationFrame(loop);
@@ -585,7 +610,7 @@ function loop(t) {
   const dy = floor.y - lastFloorY;
   floorV = dt > 0 ? dy / dt : 0;
   lastFloorY = floor.y;
-  for (const g of guys) {
+  for (const g of activePets) {
     g.update(dt);
     g.render(dt);
   }
@@ -598,53 +623,111 @@ function ensureLoop() {
   }
 }
 
-function bindListeners() {
-  if (listenersBound) return;
-  listenersBound = true;
-
+function ensureScene() {
+  if (sceneBound) return;
+  sceneBound = true;
+  computePlatforms();
+  updateFloor();
   window.addEventListener('resize', () => {
     computePlatforms();
     updateFloor();
-    for (const g of guys) {
+    for (const g of activePets) {
       g.clampX();
       if (REDUCED) g.resnap();
     }
   });
 }
 
-/**
- * Spawn one Pixel Pwny. Safe to call repeatedly; capped at MAX_GUYS.
- * Falls in from above the About card (or sits still under reduced motion).
- */
-export function spawnLittleGuy() {
-  if (!loadPromise) {
-    loadPromise = buildFrames().then(() => {
-      computePlatforms();
-      updateFloor();
-      bindListeners();
-    });
+function ensureArt(id) {
+  if (!artPromises.has(id)) {
+    artPromises.set(
+      id,
+      buildFrames(PETS[id]).then((art) => petArt.set(id, art))
+    );
   }
-  loadPromise.then(spawnGuy).catch(() => {});
+  return artPromises.get(id);
 }
 
-function spawnGuy() {
+// ------------------------------------------------------------------ storage
 
-  if (guys.length >= MAX_GUYS) return;
-
-  const g = new Guy(0, 0);
-  guys.push(g);
-
-  const about = platforms[0];
-  if (REDUCED) {
-    g.placeStatic();
-    return;
+function loadUnlocked() {
+  try {
+    const v = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    return Array.isArray(v) ? v.filter((id) => PETS[id]) : [];
+  } catch {
+    return []; // storage unavailable: pets just never wake on their own
   }
+}
 
-  // Drop in from above the About card, at a random spot along it.
-  const x = about ? about.left + Math.random() * Math.max(about.right - about.left - SIZE, 40) : 80;
-  g.x = x;
-  g.y = (about ? about.y : 300) - 420 - Math.random() * 80;
-  g.state = 'air';
-  g.render(0);
-  ensureLoop();
+function saveUnlocked(list) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  } catch {
+    /* private mode etc.: unlocking still works for this visit */
+  }
+}
+
+// -------------------------------------------------------------------- spawn
+
+/**
+ * Spawn one pet of the given kind. Safe to call repeatedly; capped at
+ * MAX_PETS in total. Falls in from above the About card (or sits still
+ * under reduced motion).
+ */
+export function spawnPet(id) {
+  if (!PETS[id] || activePets.length >= MAX_PETS) return;
+  ensureArt(id)
+    .then(() => {
+      if (activePets.length >= MAX_PETS) return; // re-check after the await
+      ensureScene();
+
+      const cfg = PETS[id];
+      const g = new Pet(cfg, petArt.get(id));
+      activePets.push(g);
+
+      if (REDUCED) {
+        g.placeStatic();
+        return;
+      }
+
+      // Drop in from above the About card, at a random spot along it.
+      const about = platforms[0];
+      const x = about
+        ? about.left + Math.random() * Math.max(about.right - about.left - cfg.size, 40)
+        : 80;
+      g.x = x;
+      g.y = (about ? about.y : 300) - 420 - Math.random() * 80;
+      g.state = 'air';
+      g.render(0);
+      ensureLoop();
+    })
+    .catch(() => {});
+}
+
+/**
+ * The secret reward: unlock a pet. Saved to localStorage (so it wakes up on
+ * every later visit) and spawned right away as the reward moment. Returns
+ * true only the first time, so winning again never duplicates the pet.
+ */
+export function unlockPet(id) {
+  if (!PETS[id]) return false;
+  const list = loadUnlocked();
+  if (list.includes(id)) return false;
+  saveUnlocked([...list, id]);
+  spawnPet(id);
+  return true;
+}
+
+/** True when a pet kind is already unlocked (stored). */
+export function isUnlocked(id) {
+  return loadUnlocked().includes(id);
+}
+
+/**
+ * Wake every unlocked pet. index.astro calls this on load, after checking
+ * the storage key itself so the module only downloads when there is
+ * something to wake.
+ */
+export function wakePets() {
+  for (const id of loadUnlocked()) spawnPet(id);
 }

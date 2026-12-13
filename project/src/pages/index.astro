@@ -37,14 +37,26 @@ const latestPosts = sortedPosts.filter(post => post !== featuredPost).slice(0, f
   </div>
 
   <script>
-    // Little-guy prototype trigger: Shift+G spawns one Pixel Pwny.
-    // The module (physics, pixel art, styles) is a separate bundle chunk that
-    // only loads on first spawn — zero cost until then. Eventually the secret
-    // reveals (recipe, horserace, ...) will call spawnLittleGuy() instead of
-    // this debug key.
+    // Pets (scripts/pets.js): tiny companions unlocked by the site's
+    // secrets — winning the Pwny horserace unlocks the Pixel Pwny horse.
+    // Unlocked pets are remembered in localStorage and wake up on their own
+    // on every visit; the module (art, CSS, physics) stays a separate bundle
+    // chunk that only loads when there is a pet to show.
+    //
+    // STORAGE_KEY must match the one in scripts/pets.js.
+    try {
+      const unlocked = JSON.parse(localStorage.getItem('pwnissa:pets') || '[]');
+      if (Array.isArray(unlocked) && unlocked.length > 0) {
+        import('../scripts/pets.js').then((m) => m.wakePets());
+      }
+    } catch {
+      /* storage unavailable: pets simply stay asleep until a secret runs */
+    }
+
+    // Debug key: Shift+G spawns an extra horse without unlocking anything.
     document.addEventListener('keydown', (e) => {
       if (e.shiftKey && e.code === 'KeyG' && !e.repeat) {
-        import('../scripts/little-guy.js').then((m) => m.spawnLittleGuy());
+        import('../scripts/pets.js').then((m) => m.spawnPet('horse'));
       }
     });
   </script>

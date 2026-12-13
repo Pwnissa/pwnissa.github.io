@@ -263,6 +263,8 @@ export function initHorserace() {
             const _f = String.fromCharCode(..._x.map(c => c ^ 0x42));
             raceResult.textContent = `YOU WON! 🏆 ${_f}`;
             raceResult.style.color = 'var(--accent-green)';
+            // The prize: the Pixel Pwny pet joins the homepage — and stays.
+            import('./pets.js').then((m) => m.unlockPet('horse')).catch(() => {});
           } else {
             raceResult.textContent = `YOU LOST! Horse ${winner + 1} won.`;
             raceResult.style.color = '#ff4444';
