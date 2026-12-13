@@ -79,6 +79,11 @@ const faces = roster.slice(0, 6);
         img.src = src;
       });
 
+      // Photos the browser already has: the six rendered with the page,
+      // plus every one the roulette has shown since. A photo in this set
+      // is never preloaded again, so nothing is downloaded twice.
+      const loaded = new Set(faces.map((img) => img.getAttribute('src') ?? ''));
+
       const swap = async () => {
         if (busy || document.hidden) return;
         busy = true;
@@ -93,7 +98,13 @@ const faces = roster.slice(0, 6);
               break;
             }
           }
-          if (!photo || !(await preload(photo))) return;
+          if (!photo) return;
+          // The first time a photo is needed, warm the cache and skip it
+          // entirely if it is broken; after that it swaps straight in.
+          if (!loaded.has(photo)) {
+            if (!(await preload(photo))) return;
+            loaded.add(photo);
+          }
 
           let cell = Math.floor(Math.random() * faces.length);
           if (cell === lastCell) cell = (cell + 1) % faces.length;

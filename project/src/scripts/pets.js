@@ -52,6 +52,21 @@ const FLING_MAX = 1600;   // throw speed clamp, px/s
 const SCROLL_STUN_V = 900; // scrolling the floor up faster than this stuns him
 const EDGE = 8;           // px of platform-edge forgiveness when standing
 
+// Animation timing: how long each frame of a cycle is held. The walk cycle
+// (6 frames x 0.16s) lasts about one stride at the horse's speed.
+const WALK_FRAME_S = 0.16;
+const HI_FRAME_S = 0.15;
+const IDLE_FRAME_S = 0.4;
+
+// Tile hops: how far a pet is willing to jump to a neighbouring tile.
+// A bigger, bolder pet only needs these raised in one place.
+const HOP_T = 0.45;       // assumed flight time when aiming a hop, s
+const HOP_V_MIN = 80;     // horizontal hop speed floor, px/s
+const HOP_V_MAX = 340;    // ...and cap
+const HOP_GAP_MAX = 170;   // widest gutter crossed, px
+const HOP_RISE_MAX = 64;   // highest step up, px
+const HOP_DROP_MAX = 110;  // deepest step down, px
+
 // Unlocked pets are remembered here: a JSON array of catalog ids.
 // index.astro reads the same key to decide whether to load this module at
 // all — keep the two in sync.
@@ -149,8 +164,10 @@ function updateFloor() {
   floor.y = Math.min((window.scrollY || 0) + window.innerHeight, doc.scrollHeight);
 }
 
-// ---------------------------------------------------------------- the guy
+// --------------------------------------------------------------- the pet
 
+// One live pet. Everything pet-specific (art, size, speed) comes from its
+// catalog entry; the physics and behaviour below are shared by all kinds.
 class Pet {
   constructor(cfg, art) {
     this.cfg = cfg;   // catalog entry: sheet layout, size, speed
@@ -384,12 +401,12 @@ class Pet {
       if (q === p) continue;
       if (this.facing > 0) {
         const gap = q.left - p.right;
-        if (gap >= -4 && gap <= 170 && q.y >= p.y - 64 && q.y <= p.y + 110) {
+        if (gap >= -4 && gap <= HOP_GAP_MAX && q.y >= p.y - HOP_RISE_MAX && q.y <= p.y + HOP_DROP_MAX) {
           if (!best || q.left < best.left) best = q;
         }
       } else {
         const gap = p.left - q.right;
-        if (gap >= -4 && gap <= 170 && q.y >= p.y - 64 && q.y <= p.y + 110) {
+        if (gap >= -4 && gap <= HOP_GAP_MAX && q.y >= p.y - HOP_RISE_MAX && q.y <= p.y + HOP_DROP_MAX) {
           if (!best || q.right > best.right) best = q;
         }
       }
@@ -406,8 +423,8 @@ class Pet {
     // Jump hard enough to rise above the target, then let the arc carry him.
     const rise = Math.max(0, this.y + this.size - target.y);
     const vJump = Math.max(JUMP_V, Math.sqrt(2 * GRAVITY * (rise + 12)));
-    const want = dx / 0.45;
-    const mag = Math.max(80, Math.min(340, Math.abs(want)));
+    const want = dx / HOP_T;
+    const mag = Math.max(HOP_V_MIN, Math.min(HOP_V_MAX, Math.abs(want)));
     this.vx = (want < 0 ? -1 : 1) * mag;
     this.vy = -vJump;
     this.state = 'air';
@@ -535,15 +552,21 @@ class Pet {
     }
   }
 
+  // Frame at this.frameT from a cycling frame list, holding each frame
+  // for frameS seconds.
+  cycleFrame(list, frameS) {
+    return list[Math.floor(this.frameT / frameS) % list.length];
+  }
+
   render(dt) {
     // Frame choice per state. Cycles (walk, hello, idle) advance frameT and
     // pick from their frame list; the rest are single poses.
     if (this.state === 'walk') {
       this.frameT += dt;
-      this.frame = this.art.walk[Math.floor(this.frameT / 0.16) % this.art.walk.length];
+      this.frame = this.cycleFrame(this.art.walk, WALK_FRAME_S);
     } else if (this.state === 'hello') {
       this.frameT += dt;
-      this.frame = this.art.hi[Math.floor(this.frameT / 0.15) % this.art.hi.length];
+      this.frame = this.cycleFrame(this.art.hi, HI_FRAME_S);
     } else if (this.state === 'air' || this.state === 'grabbed') {
       this.frame = 'fall';
     } else if (this.state === 'stunned') {
@@ -553,7 +576,7 @@ class Pet {
     } else {
       // idle: alternate the two idle poses for a bit of life
       this.frameT += dt;
-      this.frame = Math.floor(this.frameT / 0.4) % 2 === 0 ? 'idle_a' : 'idle_b';
+      this.frame = Math.floor(this.frameT / IDLE_FRAME_S) % 2 === 0 ? 'idle_a' : 'idle_b';
     }
 
     // Only repaint the sprite when the frame actually changed.
@@ -593,8 +616,10 @@ class Pet {
   }
 }
 
-// ---------------------------------------------------------------- loop + API
+// -------------------------------------------------------------- life cycle
 
+// One rAF loop drives every live pet; the scene (platforms, floor) and the
+// per-pet frame canvases are built lazily, once, on first need.
 const activePets = [];
 const artPromises = new Map(); // pet id -> Promise (frames loading)
 let rafId = null;
@@ -650,6 +675,17 @@ function ensureArt(id) {
   return artPromises.get(id);
 }
 
+// Remove every live pet and stop the loop. The scene binding and the art
+// caches are kept, so the module is ready to spawn again immediately.
+function despawnAll() {
+  for (const pet of activePets) pet.el.remove();
+  activePets.length = 0;
+  if (rafId !== null) {
+    cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+}
+
 // ------------------------------------------------------------------ storage
 
 function loadUnlocked() {
@@ -666,6 +702,14 @@ function saveUnlocked(list) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
   } catch {
     /* private mode etc.: unlocking still works for this visit */
+  }
+}
+
+function clearUnlocked() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* private mode etc.: nothing stored to forget */
   }
 }
 
@@ -757,7 +801,7 @@ function hideBanner() {
   window.setTimeout(() => el.remove(), 900);
 }
 
-// -------------------------------------------------------------------- spawn
+// --------------------------------------------------------------- public API
 
 /**
  * Spawn one pet of the given kind. Safe to call repeatedly; capped at
@@ -770,26 +814,30 @@ export function spawnPet(id) {
     .then(() => {
       if (activePets.length >= MAX_PETS) return; // re-check after the await
       ensureScene();
-
-      const cfg = PETS[id];
-      const g = new Pet(cfg, petArt.get(id));
-      activePets.push(g);
-
-      if (REDUCED) {
-        g.placeStatic();
-        return;
-      }
-
-      // Drop in from the top middle of the screen, right under where the
-      // unlock banner hangs; gravity takes it from there.
-      const doc = document.documentElement;
-      g.x = (doc.scrollWidth - cfg.size) / 2;
-      g.y = (window.scrollY || 0) - cfg.size - 60 - Math.random() * 80;
-      g.state = 'air';
-      g.render(0);
-      ensureLoop();
+      spawnOne(id);
     })
     .catch(() => {});
+}
+
+// The art is ready: give the pet a body and its drop-in.
+function spawnOne(id) {
+  const cfg = PETS[id];
+  const pet = new Pet(cfg, petArt.get(id));
+  activePets.push(pet);
+
+  if (REDUCED) {
+    pet.placeStatic();
+    return;
+  }
+
+  // Drop in from the top middle of the screen, right under where the
+  // unlock banner hangs; gravity takes it from there.
+  const doc = document.documentElement;
+  pet.x = (doc.scrollWidth - cfg.size) / 2;
+  pet.y = (window.scrollY || 0) - cfg.size - 60 - Math.random() * 80;
+  pet.state = 'air';
+  pet.render(0);
+  ensureLoop();
 }
 
 /**
@@ -820,4 +868,14 @@ export function isUnlocked(id) {
  */
 export function wakePets() {
   for (const id of loadUnlocked()) spawnPet(id);
+}
+
+/**
+ * Debug reset (Shift+F in dev): forget every unlock and despawn all pets,
+ * so the unlock flow can be replayed from scratch.
+ */
+export function resetPets() {
+  clearUnlocked();
+  hideBanner();
+  despawnAll();
 }

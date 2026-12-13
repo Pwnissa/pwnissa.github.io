@@ -53,15 +53,20 @@ const latestPosts = sortedPosts.filter(post => post !== featuredPost).slice(0, f
       /* storage unavailable: pets simply stay asleep until a secret runs */
     }
 
-    // Debug key, dev builds only: Shift+G runs the full unlock — banner,
-    // drop-in and saved presence, exactly like winning the horserace.
-    // import.meta.env.DEV is statically replaced, so production builds
-    // strip the listener and its dynamic import entirely.
+    // Debug keys, dev builds only. import.meta.env.DEV is statically
+    // replaced, so production builds strip this listener and its dynamic
+    // import entirely.
+    //   Shift+G  run the full unlock flow for the horse
+    //   Shift+F  forget every unlock and despawn the pets
     if (import.meta.env.DEV) {
+      const debugKeys: Record<string, (pets: typeof import('../scripts/pets.js')) => void> = {
+        KeyG: (pets) => pets.unlockPet('horse'),
+        KeyF: (pets) => pets.resetPets(),
+      };
       document.addEventListener('keydown', (e) => {
-        if (e.shiftKey && e.code === 'KeyG' && !e.repeat) {
-          import('../scripts/pets.js').then((m) => m.unlockPet('horse'));
-        }
+        if (!e.shiftKey || e.repeat) return;
+        const run = debugKeys[e.code];
+        if (run) import('../scripts/pets.js').then(run);
       });
     }
   </script>
