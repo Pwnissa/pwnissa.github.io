@@ -95,6 +95,7 @@ Global line-height is 1.6. Pixel headings use 1.2, card titles 1.3. Body copy in
 | Thing | Desktop | ≤992 | ≤768 |
 | --- | --- | --- | --- |
 | Page section padding | 140px 0 96px | same | 120px 0 64px |
+| Homepage section top padding | 108px (`page-section--home`) | same | 100px |
 | Page header bottom margin | 48px | 48px | 32px |
 | Bento gap | 28px | 24px | 20px |
 | Inner grid gap | 28px (`--4`: 24px) | 24px | 20px (`--3`/`--4`: 16px) |
@@ -217,6 +218,8 @@ pwny
 ```
 
 Rows are `minmax(300px, auto)` twice and `minmax(320px, auto)` twice on desktop, with 28px gaps. The README overlay uses `--readme-inset` (68.22% desktop, 51.54% tablet) to keep the collapsed story column in place. If you add or reorder a tile, update the area map at all three breakpoints and re-measure the README wipe.
+
+The homepage section carries `page-section--home` (styled in `bento.css`): the first row sits one bento gap below the fixed navbar, tighter than the standard `.page-section` headroom the inner pages keep for their page headers.
 
 The team mosaic gives every face `width`/`height` attributes and a square CSS `aspect-ratio` in `MembersTile.astro`, so the carousel cannot resize the tile when it swaps in a photo with a different aspect ratio. Keep both when editing the tile.
 

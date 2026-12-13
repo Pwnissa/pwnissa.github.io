@@ -29,8 +29,11 @@ import Arrow from '../Arrow.astro';
     <div class="readme-more" id="readme-more" hidden>
       <section class="readme-section">
         <h3>Our Story</h3>
-        <p>We got our start in 2025, when a few students finished CyberChallenge.IT, the national cybersecurity program at the University of Genoa, and decided they were not done hacking together.</p>
-        <p>Today we tackle challenges in pwn, web, crypto, reversing, network, and the occasional horse race. When one really grabs our attention, we dive deeper with detailed writeups and custom tools, which we share publicly. The goal has not changed since day one: learn while having fun.</p>
+        <p>Pwnissa was born out of CyberChallenge.IT 2025, Italy's national cybersecurity program. When the program ended, a few of us wanted a place to keep playing and learning together, so we started Pwnissa.
+        This happened shortly after <a href="https://ctftime.org/team/37768/" target="_blank" rel="noopener noreferrer">ZenHack <span class="arrow" aria-hidden="true"><Arrow direction="external" /></span></a>, our predecessor, decided to pass the torch to a new generation of students (us!). </p>
+
+        <p>We are currently around twenty active players, with a wider community of about forty people, including former members and friends who still show up to events, help organize courses, or drop by to our cyberaperitivi.</p>
+
       </section>
       <section class="readme-section">
         <h3>Where to find us</h3>
@@ -139,24 +142,28 @@ import Arrow from '../Arrow.astro';
     line-height: 1.65;
   }
 
-  .readme-links a {
+  .readme-links a,
+  .readme-section p a {
     color: var(--text-primary);
     text-decoration: none;
   }
 
-  .readme-links a:hover {
+  .readme-links a:hover,
+  .readme-section p a:hover {
     color: var(--tile-accent);
     text-decoration: underline;
     text-underline-offset: 4px;
   }
 
-  .readme-links a:focus-visible {
+  .readme-links a:focus-visible,
+  .readme-section p a:focus-visible {
     outline: 2px solid var(--tile-accent);
     outline-offset: 4px;
     border-radius: 2px;
   }
 
-  .readme-links .arrow {
+  .readme-links .arrow,
+  .readme-section p a .arrow {
     color: var(--text-secondary);
     margin-left: 4px;
   }

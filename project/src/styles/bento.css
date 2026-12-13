@@ -1,5 +1,18 @@
 /* src/styles/bento.css — layout of the homepage grid */
 
+/* The homepage grid sits closer to the navbar than the standard .page-section
+   headroom (which the inner pages keep for their page headers): exactly one
+   bento gap below the fixed navbar (top 20px + 60px tall). */
+.page-section--home {
+  padding-top: 108px;
+}
+
+@media (max-width: 768px) {
+  .page-section--home {
+    padding-top: 100px;
+  }
+}
+
 /* Every row is filled at each breakpoint.
    The story, writeups and training tiles are the main ones. Pwny is a wide
    tile (text and photo side by side) above the training tile; the team
