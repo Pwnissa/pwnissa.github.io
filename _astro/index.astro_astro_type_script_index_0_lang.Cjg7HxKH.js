@@ -1,0 +1,1 @@
+import{_ as r}from"./preload-helper.BlTxHScW.js";try{const t=JSON.parse(localStorage.getItem("pwnissa:pets")||"[]");Array.isArray(t)&&t.length>0&&r(()=>import("./pets.BP__hQoP.js"),[]).then(e=>e.wakePets())}catch{}
