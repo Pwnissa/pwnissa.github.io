@@ -1,7 +1,7 @@
 /* little-guy.css — styles for Pixel Pwny (scripts/little-guy.js).
    Loaded lazily together with the module: nothing here touches the page
    until spawnLittleGuy() runs. The size (48px) mirrors SIZE in the script:
-   16 art pixels at scale 3. */
+   24 art pixels at scale 2. */
 
 .little-guy {
   position: absolute;

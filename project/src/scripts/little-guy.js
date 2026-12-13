@@ -11,18 +11,19 @@
  * Interactions:
  *  - click / tap him: he hops
  *  - grab and fling him: he flies with real throw velocity, bounces on hard landings
- *  - left alone: he walks, idles, blinks, hops, and sits on tile edges
+ *  - left alone: he walks, idles, blinks, hops, waves hello, and lies down on tile edges
  *
- * prefers-reduced-motion: he spawns sitting on a card and does not animate.
- * The loop is skipped entirely; rAF naturally stops when the tab is hidden.
+ * prefers-reduced-motion: he spawns on a card in a static hello pose and does
+ * not animate. The loop is skipped entirely; rAF naturally stops when the
+ * tab is hidden.
  */
 
 import '../styles/little-guy.css';
 
 // ---------------------------------------------------------------- constants
 
-const ART = 16;          // sprite grid, in art pixels
-const SCALE = 3;          // art pixel -> CSS pixel
+const ART = 24;          // sprite grid, in art pixels
+const SCALE = 2;          // art pixel -> CSS pixel
 const SIZE = ART * SCALE; // 48px guy (keep in sync with .little-guy in little-guy.css)
 const MAX_GUYS = 4;
 
@@ -41,96 +42,191 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Chars: k outline/eye, c cream body, C light cream, g gold mane/tail,
 //        t teal collar, w eye glint. '.' is transparent.
+// Poses (idle / walking / falling / on the ground / saying hello) are traced
+// from the team's pwny_pixelart.png reference sheet, cleaned up by hand and
+// recoloured to the site palette.
 const FRAMES = {
-  walk_a: [
-    "................",
-    ".....kk...kk....",
-    "....kgk...kgk...",
-    "..kgggggggggk...",
-    "..kggccccccgk...",
-    "..kgcccccwkck...",
-    "..kgccccckkck...",
-    "..kgccccccCCk...",
-    "..kgccccccCCk...",
-    "...kccccccck....",
-    "..kccccctttk....",
-    ".gkccccccck.....",
-    ".gkcccccck......",
-    "...kk...kk......",
-    "...kk...kk......",
-    "...kk...kk......",
-  ],
-  walk_b: [
-    "................",
-    ".....kk...kk....",
-    "....kgk...kgk...",
-    "..kgggggggggk...",
-    "..kggccccccgk...",
-    "..kgcccccwkck...",
-    "..kgccccckkck...",
-    "..kgccccccCCk...",
-    "..kgccccccCCk...",
-    "...kccccccck....",
-    "..kccccctttk....",
-    ".gkccccccck.....",
-    ".gkcccccck......",
-    "..kk.....kk.....",
-    "..kk.....kk.....",
-    "..kk.....kk.....",
-  ],
-  jump: [
-    "................",
-    ".....kk...kk....",
-    "....kgk...kgk...",
-    "..kgggggggggk...",
-    "..kggccccccgk...",
-    "..kgcccccwkck...",
-    "..kgccccckkck...",
-    "..kgccccccCCk...",
-    "..kgccccccCCk...",
-    "...kccccccck....",
-    "..kccccctttk....",
-    ".gkccccccck.....",
-    ".gkcccccck......",
-    "..kk.....kk.....",
-    ".kk.......kk....",
-    "................",
-  ],
-  sit: [
-    "................",
-    ".....kk...kk....",
-    "....kgk...kgk...",
-    "..kgggggggggk...",
-    "..kggccccccgk...",
-    "..kgcccccwkck...",
-    "..kgccccckkck...",
-    "..kgccccccCCk...",
-    "..kgccccccCCk...",
-    "...kccccccck....",
-    "..kccccctttk....",
-    ".gkccccccck.....",
-    ".gkcccccck......",
-    "...kkkkkkkkk....",
-    "................",
-    "................",
+  idle: [
+    ".........kk...kk........",
+    "........kgk..kgk........",
+    "......kgggggkkkkkk......",
+    "......kgggggkccCck......",
+    "......kgggcckccCck......",
+    "......kggccccwkcck......",
+    "......kggcccckkcCk......",
+    "......kggcccccccCCk.....",
+    "......kggccccccccCk.....",
+    ".......kggccccccckk.....",
+    "......kkggcccctttk......",
+    ".....kggkcccccctttk.....",
+    "....kggkccccccckkk......",
+    "....kgkccccccccck.......",
+    "..ggkkccccccccccck......",
+    "..ggkccccccccccccck.....",
+    "...gkcccccccccccck......",
+    "....kcccccccccckk.......",
+    ".....kcccck.kcccck......",
+    ".....kcccck.kcccck......",
+    ".....kcccck.kcccck......",
+    ".....kcccck.kcccck......",
+    ".....kcccck.kcccck......",
+    ".....kkkkkk.kkkkkk......",
   ],
   blink: [
-    "................",
-    ".....kk...kk....",
-    "....kgk...kgk...",
-    "..kgggggggggk...",
-    "..kggccccccgk...",
-    "..kgcccccccck...",
-    "..kgcccccCCck...",
-    "..kgccccccCCk...",
-    "..kgccccccCCk...",
-    "...kccccccck....",
-    "..kccccctttk....",
-    ".gkccccccck.....",
-    ".gkcccccck......",
-    "...kk...kk......",
-    "...kk...kk......",
-    "...kk...kk......",
+    ".........kk...kk........",
+    "........kgk..kgk........",
+    "......kgggggkkkkkk......",
+    "......kgggggkccCck......",
+    "......kgggcckccCck......",
+    "......kggcccccCcck......",
+    "......kggccccCCcCk......",
+    "......kggcccccccCCk.....",
+    "......kggccccccccCk.....",
+    ".......kggccccccckk.....",
+    "......kkggcccctttk......",
+    ".....kggkcccccctttk.....",
+    "....kggkccccccckkk......",
+    "....kgkccccccccck.......",
+    "..ggkkccccccccccck......",
+    "..ggkccccccccccccck.....",
+    "...gkcccccccccccck......",
+    "....kcccccccccckk.......",
+    ".....kcccck.kcccck......",
+    ".....kcccck.kcccck......",
+    ".....kcccck.kcccck......",
+    ".....kcccck.kcccck......",
+    ".....kcccck.kcccck......",
+    ".....kkkkkk.kkkkkk......",
+  ],
+  walk_a: [
+    ".........kk...kk........",
+    "........kgk..kgk........",
+    "......kgggggkkkkkk......",
+    "......kgggggkccCck......",
+    "......kgggcckccCck......",
+    "......kggccccwkcck......",
+    "......kggcccckkcCk......",
+    "......kggcccccccCCk.....",
+    "......kggccccccccCk.....",
+    ".......kggccccccckk.....",
+    "......kkggcccctttk......",
+    ".....kggkcccccctttk.....",
+    "....kggkccccccckkk......",
+    "....kgkccccccccck.......",
+    "..ggkkccccccccccck......",
+    "..ggkccccccccccccck.....",
+    "...gkcccccccccccck......",
+    "....kcccccccccckk.......",
+    "...kcccck....kcccck.....",
+    "...kcccck....kcccck.....",
+    "...kcccck....kcccck.....",
+    "...kcccck....kcccck.....",
+    "...kcccck....kcccck.....",
+    "...kkkkkk....kkkkkk.....",
+  ],
+  walk_b: [
+    ".........kk...kk........",
+    "........kgk..kgk........",
+    "......kgggggkkkkkk......",
+    "......kgggggkccCck......",
+    "......kgggcckccCck......",
+    "......kggccccwkcck......",
+    "......kggcccckkcCk......",
+    "......kggcccccccCCk.....",
+    "......kggccccccccCk.....",
+    ".......kggccccccckk.....",
+    "......kkggcccctttk......",
+    ".....kggkcccccctttk.....",
+    "....kggkccccccckkk......",
+    "....kgkccccccccck.......",
+    "..ggkkccccccccccck......",
+    "..ggkccccccccccccck.....",
+    "...gkcccccccccccck......",
+    "....kcccccccccckk.......",
+    ".....kcccck.kcccck......",
+    ".....kcccck.kcccck......",
+    ".....kcccck.kcccck......",
+    ".....kcccck.kcccck......",
+    ".....kcccck.kcccck......",
+    ".....kkkkkk.kkkkkk......",
+  ],
+  fall: [
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    ".........kk...kk........",
+    "........kgk..kgk........",
+    "......kgggggkkkkkk......",
+    "......kgggggkccCck......",
+    "......kgggcckccCck......",
+    "......kggccccwkcck......",
+    "......kggcccckkcCk......",
+    "......kggcccccccCCk.....",
+    "......kggccccccccCk.....",
+    ".......kggccccccckk.....",
+    "......kkggcccctttk......",
+    ".....kggkcccccctttk.....",
+    "....kggkccccccckkk......",
+    "....kgkccccccccck.......",
+    "..ggkkccccccccccck......",
+    "kkkcccccccccccccccccckk.",
+    "kkkcccccccccccccccccckkk",
+  ],
+  ground: [
+    "........................",
+    ".........kk...kk........",
+    "........kgk..kgk........",
+    "......kgggggkkkkkk......",
+    "......kgggggkccCck......",
+    "......kgggcckccCck......",
+    "......kggccccwkcck......",
+    "......kggcccckkcCk......",
+    "......kggcccccccCCk.....",
+    "......kggccccccccCk.....",
+    ".......kggccccccckk.....",
+    "......kkggcccctttk......",
+    ".....kggkcccccctttk.....",
+    "..ggkkggkccccccckkk.....",
+    ".ggkcckgkccccccccck.....",
+    ".gkccccccccccccccck.....",
+    "gkccccccccccccccccck....",
+    "gkccccccccccccccccck....",
+    "gkccccccccccccccccck....",
+    "gkccccccccccccccccck....",
+    "gkccccccccccccccccck....",
+    "kkcccccccccccccccccck...",
+    "kkcccccccccccccccccck...",
+    "kkkkkkkkkkkkkkkkkkkk....",
+  ],
+  hello: [
+    ".........kk...kk........",
+    "........kgk..kgk........",
+    "......kgggggkkkkkk......",
+    "......kgggggkccCck......",
+    "......kgggcckccCck......",
+    "......kggccccCcck.......",
+    "......kggccccCCcCk......",
+    "......kggcccccccCCk.....",
+    "......kggccccccccCk.....",
+    ".......kggccccccckk.kk..",
+    "......kkggcccctttk.kck..",
+    ".....kggkcccccctttkkck..",
+    "....kggkccccccckkk.kck..",
+    "....kgkccccccccck.kck...",
+    "..ggkkccccccccccck......",
+    "..ggkccccccccccccck.....",
+    "...gkcccccccccccck......",
+    "....kcccccccccckk.......",
+    ".....kcccck.kcccck......",
+    ".....kcccck.kcccck......",
+    ".....kcccck.kcccck......",
+    ".....kcccck.kcccck......",
+    ".....kcccck.kcccck......",
+    ".....kkkkkk.kkkkkk......",
   ],
 };
 
@@ -205,11 +301,13 @@ class Guy {
     this.vx = 0;
     this.vy = 0;
     this.facing = 1;
-    this.state = 'air'; // air | walk | idle | sit | grabbed
+    this.state = 'air'; // air | walk | idle | sit | hello | grabbed
     this.stateT = 0;
     this.nextDecision = 1.5 + Math.random() * 3;
     this.idleFor = 0;
     this.sitFor = 0;
+    this.helloFor = 0;
+    this.greeted = false;
     this.squashT = 0;
     this.stretchT = 0;
     this.frame = 'walk_a';
@@ -336,8 +434,14 @@ class Guy {
     if (r < 0.15) {
       this.facing = -this.facing;
     } else if (r < 0.32) {
-      this.state = 'idle';
-      this.idleFor = 1 + Math.random() * 2;
+      // sometimes a hello wave instead of a plain idle
+      if (Math.random() < 0.3) {
+        this.state = 'hello';
+        this.helloFor = 1.2;
+      } else {
+        this.state = 'idle';
+        this.idleFor = 1 + Math.random() * 2;
+      }
     } else if (r < 0.42) {
       this.vy = -HOP_V;
       this.stretchT = 0.1;
@@ -358,11 +462,19 @@ class Guy {
     this.vy = 0;
     this.vx = 0;
     this.squashT = 0.12;
-    this.state = 'walk';
     this.stateT = 0;
     this.frame = 'walk_a';
     this.frameT = 0;
     this.nextDecision = 0.8 + Math.random() * 2;
+
+    // First landing after spawning: he waves hello, then walks off.
+    if (!this.greeted) {
+      this.greeted = true;
+      this.state = 'hello';
+      this.helloFor = 1.4;
+      return;
+    }
+    this.state = 'walk';
   }
 
   update(dt) {
@@ -430,6 +542,17 @@ class Guy {
         break;
       }
 
+      case 'hello': {
+        if (!this.supported()) {
+          this.state = 'air';
+        } else if (this.stateT > this.helloFor) {
+          this.state = 'walk';
+          this.stateT = 0;
+          this.nextDecision = 1.5 + Math.random() * 3;
+        }
+        break;
+      }
+
       case 'sit': {
         if (!this.supported()) {
           this.state = 'air';
@@ -452,13 +575,15 @@ class Guy {
         this.frame = this.frame === 'walk_a' ? 'walk_b' : 'walk_a';
       }
     } else if (this.state === 'air' || this.state === 'grabbed') {
-      this.frame = 'jump';
+      this.frame = 'fall';
     } else if (this.state === 'sit') {
-      this.frame = 'sit';
+      this.frame = 'ground';
+    } else if (this.state === 'hello') {
+      this.frame = 'hello';
     } else {
       // idle: standing frame, with a blink once in a while
       const phase = this.stateT % 2.4;
-      this.frame = phase > 0.9 && phase < 1.05 ? 'blink' : 'walk_a';
+      this.frame = phase > 0.9 && phase < 1.05 ? 'blink' : 'idle';
     }
 
     // Only repaint the sprite when the frame actually changed.
@@ -493,7 +618,8 @@ class Guy {
       this.x = p.left + 40;
       this.y = p.y - SIZE;
     }
-    this.state = 'sit';
+    // Reduced motion: no animation, so greet with the (static) hello pose.
+    this.state = 'hello';
     this.render(0);
   }
 
