@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["_astro/horserace.DlbkcM9K.js","_astro/preload-helper.BlTxHScW.js"])))=>i.map(i=>d[i]);
+import{_ as o}from"./preload-helper.BlTxHScW.js";document.addEventListener("DOMContentLoaded",()=>{const e=document.getElementById("pwny-easter-egg");let t=0,i;e&&e.addEventListener("click",async()=>{e.classList.remove("vibrating"),e.offsetWidth,e.classList.add("vibrating"),t++,clearTimeout(i),t>=5?(t=0,(await o(()=>import("./horserace.DlbkcM9K.js"),__vite__mapDeps([0,1]))).initHorserace()):i=setTimeout(()=>{t=0},1e3)})});
