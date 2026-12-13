@@ -7,7 +7,7 @@
   position: absolute;
   top: 0;
   left: 0;
-  /* Above the bento tiles, below the navbar (1000) and horserace modal (1001). */
+  /* Above the bento tiles, below the navbar and horserace modal (both 1000). */
   z-index: 500;
   pointer-events: auto;
   cursor: grab;
@@ -38,5 +38,69 @@
 @media (prefers-reduced-motion: reduce) {
   .pet {
     cursor: default;
+  }
+}
+
+/* Unlock banner: drops in from the top of the screen when a secret gives
+   you a pet, Stardew community-center style, then slides away. Click or
+   Escape dismisses it early. */
+
+.pet-banner {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  z-index: 1002; /* above the horserace modal, the navbar and its mobile menu */
+  max-width: calc(100vw - 32px);
+  transform: translate(-50%, calc(-100% - 28px));
+  transition: transform 0.55s cubic-bezier(0.34, 1.45, 0.64, 1);
+  cursor: pointer;
+}
+
+.pet-banner.is-in {
+  transform: translate(-50%, 0);
+}
+
+.pet-banner-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 28px;
+  background: var(--bg-primary);
+  border: 1px solid color-mix(in srgb, var(--accent-gold) 45%, rgba(255, 255, 255, 0.1));
+  border-radius: 4px;
+}
+
+.pet-banner-sprite {
+  flex: none;
+  width: 64px;
+  height: 64px;
+}
+
+.pet-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pet-banner-kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.pet-banner-title {
+  font-family: 'PwnissaLogoFont', monospace;
+  font-size: 1.25rem;
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 1.2;
+  color: var(--accent-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-banner {
+    transition: none;
   }
 }

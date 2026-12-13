@@ -8,8 +8,10 @@
  * spawning are shared.
  *
  * Unlocking is tied to the site's secrets: winning the Pwny horserace, for
- * example, calls unlockPet('horse'). Unlocked pets are remembered in
- * localStorage and wake up on every later visit (wakePets()).
+ * example, calls unlockPet('horse'). The unlock moment gets a banner that
+ * drops in from the top of the screen, Stardew community-center style.
+ * Unlocked pets are remembered in localStorage and wake up on every later
+ * visit (wakePets()).
  *
  * This module is lazy-loaded (dynamic import) exactly like
  * scripts/horserace.js: until a pet spawns, none of this code — art, CSS,
@@ -667,6 +669,94 @@ function saveUnlocked(list) {
   }
 }
 
+// ------------------------------------------------------------------ banner
+
+// The unlock moment gets a Stardew-style banner: it drops in from the top
+// of the screen with the pet waving on it, holds, then slides away.
+// Click or Escape dismisses it early.
+const BANNER_HOLD_MS = 3400;
+let bannerEl = null;
+let bannerTimer = 0;
+let bannerKey = null;
+
+function showUnlockBanner(id) {
+  hideBanner();
+
+  const cfg = PETS[id];
+  const el = document.createElement('div');
+  el.className = 'pet-banner';
+  el.setAttribute('role', 'status');
+  el.setAttribute('aria-live', 'polite');
+
+  const card = document.createElement('div');
+  card.className = 'pet-banner-card';
+
+  const sprite = document.createElement('canvas');
+  sprite.className = 'pet-banner-sprite';
+  sprite.width = 64;
+  sprite.height = 64;
+  sprite.setAttribute('aria-hidden', 'true');
+  const sctx = sprite.getContext('2d');
+  sctx.imageSmoothingEnabled = true;
+  sctx.imageSmoothingQuality = 'high';
+
+  const text = document.createElement('div');
+  text.className = 'pet-banner-text';
+  const kicker = document.createElement('span');
+  kicker.className = 'pet-banner-kicker';
+  kicker.textContent = 'You have unlocked';
+  const title = document.createElement('div');
+  title.className = 'pet-banner-title';
+  title.textContent = cfg.name;
+  text.append(kicker, title);
+
+  card.append(sprite, text);
+  el.appendChild(card);
+  document.body.appendChild(el);
+  bannerEl = el;
+
+  // He waves from the banner once his frames are loaded (they load with
+  // the spawn anyway; the text is already up by then).
+  ensureArt(id)
+    .then(() => {
+      if (bannerEl !== el) return;
+      const art = petArt.get(id);
+      const frame = art.frames[art.hi[0]] || Object.values(art.frames)[0];
+      if (frame) sctx.drawImage(frame, 0, 0, 64, 64);
+    })
+    .catch(() => {});
+
+  // Enter on the next frame so the drop transition actually plays.
+  requestAnimationFrame(() => el.classList.add('is-in'));
+
+  el.addEventListener('click', () => hideBanner());
+  bannerKey = (e) => {
+    if (e.key === 'Escape') hideBanner();
+  };
+  document.addEventListener('keydown', bannerKey);
+  bannerTimer = window.setTimeout(hideBanner, BANNER_HOLD_MS);
+}
+
+function hideBanner() {
+  clearTimeout(bannerTimer);
+  if (bannerKey) {
+    document.removeEventListener('keydown', bannerKey);
+    bannerKey = null;
+  }
+  const el = bannerEl;
+  if (!el) return;
+  bannerEl = null;
+  if (REDUCED) {
+    el.remove();
+    return;
+  }
+  // Slide back up, then take it out of the DOM. The safety timeout covers
+  // a missing transitionend (e.g. the tab was hidden mid-exit).
+  el.classList.remove('is-in');
+  el.addEventListener('transitionend', () => el.remove(), { once: true });
+  window.setTimeout(() => el.remove(), 900);
+}
+
 // -------------------------------------------------------------------- spawn
 
 /**
@@ -706,8 +796,9 @@ export function spawnPet(id) {
 
 /**
  * The secret reward: unlock a pet. Saved to localStorage (so it wakes up on
- * every later visit) and spawned right away as the reward moment. Returns
- * true only the first time, so winning again never duplicates the pet.
+ * every later visit), announced with a drop-in banner, and spawned right
+ * away as the reward moment. Returns true only the first time, so winning
+ * again never duplicates the pet.
  */
 export function unlockPet(id) {
   if (!PETS[id]) return false;
@@ -715,6 +806,7 @@ export function unlockPet(id) {
   if (list.includes(id)) return false;
   saveUnlocked([...list, id]);
   spawnPet(id);
+  showUnlockBanner(id);
   return true;
 }
 
