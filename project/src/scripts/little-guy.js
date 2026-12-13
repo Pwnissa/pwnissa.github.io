@@ -26,20 +26,19 @@ import '../styles/little-guy.css';
 
 // ---------------------------------------------------------------- constants
 
-const ART = 24;          // sprite cell, in art pixels
-const SCALE = 3;          // art pixel -> CSS pixel
-const SIZE = ART * SCALE; // 72px guy (keep in sync with .little-guy in little-guy.css)
+const ART = 176;         // sprite cell, in px (sprites are drawn 1:1, native)
+const SCALE = 1;          // native sheet: no resampling
+const SIZE = ART * SCALE; // 176px guy (keep in sync with .little-guy in little-guy.css)
 const MAX_GUYS = 4;
 
 const GRAVITY = 2200;     // px/s^2
 const TERMINAL = 1400;    // max fall speed, px/s
-const WALK_SPEED = 55;    // px/s
-const HOP_V = 330;        // random hop while walking
-const JUMP_V = 430;       // click jump
-const BOUNCE_V = 700;     // landing faster than this bounces
+const WALK_SPEED = 80;    // px/s
+const HOP_V = 460;        // random hop while walking
+const JUMP_V = 620;       // click jump
+const STUN_V = 760;       // landing faster than this leaves him flat on the ground
 const FLING_MAX = 1600;   // throw speed clamp, px/s
-const EDGE = 14;          // px of platform-edge forgiveness when standing
-const STUN_V = 1000;     // landing faster than this leaves him flat on the ground
+const EDGE = 24;          // px of platform-edge forgiveness when standing
 
 // Animation cycles from the reference sheets (see FRAMES).
 const WALK_CYCLE = ['walk_0', 'walk_1', 'walk_2', 'walk_3', 'walk_4', 'walk_5'];
@@ -53,7 +52,7 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // (~/Downloads/new_full_sheet.jpeg) at its native 7px pixel grid and packed
 // side by side into public/little-guy.png, 24x24 art px per cell, feet on the
 // cell's bottom edge. True colours straight from the sheet.
-const SHEET_URL = '/little-guy.png';
+const SHEET_URL = '/little-guy.webp';
 const FRAME_CELL = {
   walk_0: 0, walk_1: 1, walk_2: 2, walk_3: 3, walk_4: 4, walk_5: 5,
   hi_0: 6, hi_1: 7, hi_2: 8, hi_3: 9, hi_4: 10, hi_5: 11,
@@ -350,12 +349,12 @@ class Guy {
   }
 
   hopTo(target) {
-    const tx = target.left + Math.min((target.right - target.left) / 2, 48);
+    const tx = target.left + Math.min((target.right - target.left) / 2, 90);
     const dx = tx - this.x;
     // Jump hard enough to rise above the target, then let the arc carry him.
     const rise = Math.max(0, this.y + SIZE - target.y);
     const vJump = Math.max(JUMP_V, Math.sqrt(2 * GRAVITY * (rise + 12)));
-    this.vx = Math.max(70, Math.min(280, dx / 0.45));
+    this.vx = Math.max(90, Math.min(340, dx / 0.45));
     this.vy = -vJump;
     this.stretchT = 0.1;
     this.state = 'air';
@@ -407,14 +406,7 @@ class Guy {
           }
           if (landY !== null) {
             this.y = landY - SIZE;
-            const impact = this.vy;
-            if (impact > BOUNCE_V && impact <= STUN_V) {
-              // hard fling landing: bounce once
-              this.vy = -this.vy * 0.35;
-              this.squashT = 0.12;
-            } else {
-              this.land(impact);
-            }
+            this.land(this.vy);
           }
         }
         break;
@@ -433,7 +425,7 @@ class Guy {
         const p = this.platformUnder();
         if (p && p.right < 1e4) {
           const edgeDist = this.facing > 0 ? p.right - (this.x + SIZE) : this.x - p.left;
-          if (edgeDist < 10) {
+          if (edgeDist < 16) {
             const target = this.findHopTarget(p);
             if (target && Math.random() < 0.8) {
               this.hopTo(target);
@@ -630,7 +622,7 @@ function spawnGuy() {
   // Drop in from above the About card, at a random spot along it.
   const x = about ? about.left + Math.random() * Math.max(about.right - about.left - SIZE, 40) : 80;
   g.x = x;
-  g.y = (about ? about.y : 300) - 260 - Math.random() * 80;
+  g.y = (about ? about.y : 300) - 420 - Math.random() * 80;
   g.state = 'air';
   g.render(0);
   ensureLoop();

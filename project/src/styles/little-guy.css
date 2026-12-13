@@ -1,14 +1,14 @@
 /* little-guy.css — styles for Pixel Pwny (scripts/little-guy.js).
    Loaded lazily together with the module: nothing here touches the page
-   until spawnLittleGuy() runs. The size (72px) mirrors SIZE in the script:
-   32 art pixels at scale 2. */
+   until spawnLittleGuy() runs. The size (176px) mirrors SIZE in the script:
+   the frames are drawn 1:1 from the sheet. */
 
 .little-guy {
   position: absolute;
   top: 0;
   left: 0;
-  width: 72px;
-  height: 72px;
+  width: 176px;
+  height: 176px;
   /* Above the bento tiles, below the navbar (1000) and horserace modal (1001). */
   z-index: 500;
   pointer-events: auto;
