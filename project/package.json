@@ -4,10 +4,13 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
+    "predev": "node scripts/member-thumbs.mjs",
     "dev": "astro dev --host",
+    "prebuild": "node scripts/member-thumbs.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "predeploy": "node scripts/member-thumbs.mjs",
     "deploy": "astro build && touch dist/.nojekyll && gh-pages -d dist --dotfiles --message 'dist update' && node scripts/submit-indexnow.js",
     "check": "astro check"
   },
@@ -23,6 +26,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "gh-pages": "^6.3.0",
+    "sharp": "^0.34.5",
     "typescript": "^5.9.3"
   },
   "overrides": {
